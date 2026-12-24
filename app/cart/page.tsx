@@ -1,0 +1,95 @@
+import { connection } from "next/server";
+import { cookies } from "next/headers";
+import Link from "next/link";
+import { Suspense } from "react";
+import { changeCartQuantity, clearInvalidBag, removeFromBag } from "@/app/actions/cart";
+import { formatPrice } from "@/components/ProductCard";
+import { getCart } from "@/lib/shopify";
+import type { Metadata } from "next";
+import { getSiteUrl } from "@/lib/site-url";
+import Image from "next/image";
+
+const cartCookie = "allfinds-cart-id";
+const siteUrl = getSiteUrl();
+
+export const metadata: Metadata = {
+  title: "Your bag | ALLFINDS",
+  description: "Review your ALLFINDS finds and continue to Shopify checkout.",
+  robots: { index: false, follow: false },
+  alternates: siteUrl ? { canonical: new URL("/cart", siteUrl).toString() } : undefined,
+};
+
+export default function CartPage() {
+  return (
+    <main className="min-h-screen bg-[#FAFAF7] px-6 py-14 text-[#141414]">
+      <div className="mx-auto max-w-[900px]">
+        <p className="text-[10px] font-black tracking-[0.2em]">YOUR EVERYDAY FINDS</p>
+        <h1 className="mt-3 text-4xl font-black tracking-[-0.06em]">Your bag</h1>
+        <Suspense fallback={<p className="mt-9 rounded-xl bg-[#E9E9E1] p-8 text-sm">Opening your bag…</p>}><CartContent /></Suspense>
+      </div>
+    </main>
+  );
+}
+
+async function CartContent() {
+  await connection();
+  const cartId = (await cookies()).get(cartCookie)?.value;
+  let cart = null;
+  let unavailable = false;
+  if (cartId) {
+    try {
+      cart = await getCart(cartId);
+    } catch (error) {
+      console.error("Unable to load Shopify cart:", error);
+      unavailable = true;
+    }
+  }
+
+  return (
+    <>
+        {unavailable ? (
+          <div className="mt-9 rounded-xl bg-[#E9E9E1] p-8 text-sm">
+            <p>Your saved bag is unavailable. Start a fresh bag to keep shopping.</p>
+            <form action={clearInvalidBag}><button className="mt-5 bg-[#141414] px-5 py-3 text-xs font-bold text-white">Start a fresh bag</button></form>
+          </div>
+        ) : !cart || cart.lines.nodes.length === 0 ? (
+          <div className="mt-9 rounded-xl bg-[#E9E9E1] p-10 text-center">
+            <h2 className="text-xl font-bold">Your bag is waiting for a good find.</h2>
+            <Link href="/collections/all" className="mt-6 inline-block bg-[#141414] px-6 py-4 text-sm font-bold text-white">Shop all finds</Link>
+          </div>
+        ) : (
+          <>
+            <div className="mt-9 divide-y divide-black/10 border-y border-black/10">
+              {cart.lines.nodes.map((line) => (
+                <article key={line.id} className="grid grid-cols-[84px_minmax(0,1fr)] gap-4 py-5 sm:grid-cols-[100px_minmax(0,1fr)_auto] sm:items-center">
+                  <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-[#E9E9E1]">
+                    {line.merchandise.image && <Image src={line.merchandise.image.url} alt={line.merchandise.image.altText || line.merchandise.product.title} fill sizes="100px" className="object-cover" />}
+                  </div>
+                  <div className="min-w-0">
+                    <a href={`/products/${line.merchandise.product.handle}`} className="font-bold">{line.merchandise.product.title}</a>
+                    {line.merchandise.title !== "Default Title" && <p className="mt-1 text-sm text-[#66665F]">{line.merchandise.title}</p>}
+                    <p className="mt-2 text-sm">{formatPrice(line.cost.totalAmount.amount, line.cost.totalAmount.currencyCode)}</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <form action={changeCartQuantity} className="flex items-center gap-2">
+                        <input type="hidden" name="lineId" value={line.id} />
+                        <label htmlFor={`quantity-${line.id}`} className="text-xs font-semibold">Qty</label>
+                        <input id={`quantity-${line.id}`} name="quantity" type="number" min="1" max="99" defaultValue={line.quantity} className="w-16 rounded border border-black/15 bg-white px-2 py-1.5 text-sm" />
+                        <button className="text-xs font-bold underline">Update</button>
+                      </form>
+                      <form action={removeFromBag}><input type="hidden" name="lineId" value={line.id} /><button className="text-xs text-[#66665F] underline">Remove</button></form>
+                    </div>
+                  </div>
+                  <p className="col-start-2 font-bold sm:col-start-auto">{formatPrice(line.cost.totalAmount.amount, line.cost.totalAmount.currencyCode)}</p>
+                </article>
+              ))}
+            </div>
+            <div className="mt-7 ml-auto max-w-sm">
+              <div className="flex justify-between text-sm"><span>Subtotal</span><span className="font-bold">{formatPrice(cart.cost.subtotalAmount.amount, cart.cost.subtotalAmount.currencyCode)}</span></div>
+              <p className="mt-2 text-xs text-[#66665F]">Shipping and taxes are calculated by Shopify at checkout.</p>
+              <a href={cart.checkoutUrl} className="mt-6 block bg-[#141414] px-6 py-4 text-center text-sm font-bold text-white transition hover:bg-[#333]">Continue to checkout ↗</a>
+            </div>
+          </>
+        )}
+    </>
+  );
+}
