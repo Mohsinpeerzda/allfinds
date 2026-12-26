@@ -55,7 +55,7 @@ export type HomepageCategory = {
   image: ShopifyImage | null;
 };
 export type HomepageLink = { label: string; href: string };
-export type HomepagePromo = { title: string; body: string; label: string; href: string };
+export type HomepagePromo = { title: string; body: string; label: string; href: string; image: ShopifyImage | null };
 export type HomepagePromise = { icon: string; title: string; description: string };
 export type HomepageContent = {
   heroEyebrow: string;
@@ -423,6 +423,7 @@ export async function getHomepageContent(): Promise<HomepageContent> {
         body: textField(values, "body", ""),
         label: textField(values, "button_label", "Shop now"),
         href: safeContentHref(values.get("button_url")?.value, "/collections/all"),
+        image: referenceImage(values.get("image")?.reference),
       };
     });
     return {

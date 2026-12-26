@@ -20,10 +20,12 @@ The storefront reads one Storefront-visible Metaobject of type `allfinds_homepag
 Create child Metaobject definitions with these types and fields:
 
 - `allfinds_category`: `name` (text), `number` (text), `collection` (Collection reference, recommended) or `collection_handle` (text), `image` (image file).
-- `allfinds_promo`: `title`, `body`, `button_label` (text), `button_url` (URL).
+- `allfinds_promo`: `title`, `body`, `button_label` (text), `button_url` (URL), and optional `image` (File, image).
 - `allfinds_promise`: `icon`, `title`, `description` (text).
 - `allfinds_navigation_link`: `label` (text), `url` (URL).
 
 Set the homepage definition to allow one entry and mark it available to the Storefront API. Mark each child definition available to the Storefront API as well. The Storefront access token needs the `unauthenticated_read_metaobjects` scope. Those are Shopify Admin configuration steps and are intentionally not performed by this code change.
 
 If the entry, a field, or the required access is missing, the storefront uses its built-in ALLFINDS defaults. Product and collection details continue to come from Shopify's Storefront API.
+
+Promotional images are optional. When an `image` field references a Shopify image, the storefront displays it in the campaign layout; when absent, the promotion remains text-led.
