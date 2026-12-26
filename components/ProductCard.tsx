@@ -24,7 +24,7 @@ export function ProductCard({ product }: { product: ShopifyProduct }) {
         <h2 className="mt-4 line-clamp-2 text-sm font-bold">{product.title}</h2>
         <p className="mt-2 flex gap-2 text-sm text-[#66665F]">
           <span>{formatPrice(product.priceRange.minVariantPrice.amount, product.priceRange.minVariantPrice.currencyCode)}</span>
-          {Number(product.priceRange.compareAtPriceRange.minVariantPrice.amount) > Number(product.priceRange.minVariantPrice.amount) && <del>{formatPrice(product.priceRange.compareAtPriceRange.minVariantPrice.amount, product.priceRange.compareAtPriceRange.minVariantPrice.currencyCode)}</del>}
+          {Number(product.compareAtPriceRange.minVariantPrice.amount) > Number(product.priceRange.minVariantPrice.amount) && <del>{formatPrice(product.compareAtPriceRange.minVariantPrice.amount, product.compareAtPriceRange.minVariantPrice.currencyCode)}</del>}
         </p>
       </a>
     </article>

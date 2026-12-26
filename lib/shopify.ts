@@ -34,7 +34,8 @@ export type ShopifyProduct = {
   availableForSale: boolean;
   featuredImage: ShopifyImage | null;
   images?: { nodes: ShopifyImage[] };
-  priceRange: { minVariantPrice: ShopifyMoney; compareAtPriceRange: { minVariantPrice: ShopifyMoney } };
+  priceRange: { minVariantPrice: ShopifyMoney };
+  compareAtPriceRange: { minVariantPrice: ShopifyMoney };
   variants?: { nodes: ShopifyVariant[] };
 };
 export type ShopifyCollection = {
@@ -85,32 +86,58 @@ export type ShopifyCart = {
 };
 
 export async function shopifyFetch<T>(query: string, variables: Record<string, unknown> = {}): Promise<T> {
-  if (!domain || !token) throw new Error("Shopify environment variables are missing.");
+  if (!domain || !token) {
+    const missingConfig = [!domain && "SHOPIFY_STORE_DOMAIN", !token && "SHOPIFY_STOREFRONT_PRIVATE_TOKEN"].filter(Boolean);
+    console.error("Shopify Storefront configuration is incomplete.", { missing: missingConfig });
+    throw new Error("Shopify environment variables are missing.");
+  }
 
-  const response = await fetch(`https://${domain}/api/${version}/graphql.json`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Shopify-Storefront-Private-Token": token,
-    },
-    body: JSON.stringify({ query, variables }),
-  });
+  let response: Response;
+  try {
+    response = await fetch(`https://${domain}/api/${version}/graphql.json`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Shopify-Storefront-Private-Token": token,
+      },
+      body: JSON.stringify({ query, variables }),
+    });
+  } catch (error) {
+    console.error("Shopify Storefront network request failed.", {
+      error: error instanceof Error ? error.message : "Unknown network error",
+    });
+    throw new Error("Shopify Storefront request failed.");
+  }
 
-  const result = await response.json();
-  if (!response.ok || result.errors) {
-    const messages = Array.isArray(result.errors)
-      ? result.errors.map((error: { message?: string }) => error.message || "Unknown GraphQL error")
-      : [];
-    console.error("Shopify API error:", response.status, messages);
+  const responseBody = await response.text();
+  let result: { data?: T; errors?: { message?: string }[] };
+  try {
+    result = JSON.parse(responseBody) as { data?: T; errors?: { message?: string }[] };
+  } catch {
+    console.error("Shopify Storefront returned a non-JSON response.", {
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+    });
+    throw new Error("Shopify Storefront returned an invalid response.");
+  }
+
+  if (!response.ok || result.errors?.length) {
+    const messages = result.errors?.map((error) => error.message || "Unknown GraphQL error") || [];
+    console.error("Shopify Storefront API error.", { status: response.status, graphQLErrors: messages });
     throw new Error(`Shopify API returned HTTP ${response.status}`);
   }
-  return result.data as T;
+  if (!result.data) {
+    console.error("Shopify Storefront response did not include data.", { status: response.status });
+    throw new Error("Shopify Storefront returned an empty response.");
+  }
+  return result.data;
 }
 
 const productSummaryFields = `
   id title handle description availableForSale
   featuredImage { url altText width height }
-  priceRange { minVariantPrice { amount currencyCode } compareAtPriceRange { minVariantPrice { amount currencyCode } } }
+  priceRange { minVariantPrice { amount currencyCode } }
+  compareAtPriceRange { minVariantPrice { amount currencyCode } }
 `;
 
 const productDetailFields = `${productSummaryFields}

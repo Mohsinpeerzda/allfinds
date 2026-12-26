@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import HomeHeader from "@/components/HomeHeader";
 import { defaultHomepageContent, getHomepageContent, getProducts, type ShopifyProduct } from "@/lib/shopify";
 
 function formatPrice(amount: string, currency: string) {
@@ -70,7 +71,7 @@ async function TrendingProducts() {
                 <h3 className="mt-4 line-clamp-2 text-sm font-bold">{product.title}</h3>
                 <p className="mt-2 flex gap-2 text-sm text-[#66665F]">
                   <span>{formatPrice(product.priceRange.minVariantPrice.amount, product.priceRange.minVariantPrice.currencyCode)}</span>
-                  {Number(product.priceRange.compareAtPriceRange.minVariantPrice.amount) > Number(product.priceRange.minVariantPrice.amount) && <del>{formatPrice(product.priceRange.compareAtPriceRange.minVariantPrice.amount, product.priceRange.compareAtPriceRange.minVariantPrice.currencyCode)}</del>}
+                  {Number(product.compareAtPriceRange.minVariantPrice.amount) > Number(product.priceRange.minVariantPrice.amount) && <del>{formatPrice(product.compareAtPriceRange.minVariantPrice.amount, product.compareAtPriceRange.minVariantPrice.currencyCode)}</del>}
                 </p>
               </a>
             </article>
@@ -86,7 +87,19 @@ export default function Home() {
 }
 
 function HomeLoading() {
-  return <main className="min-h-screen animate-pulse bg-[#FAFAF7] text-[#141414]"><div className="bg-[#D8F36A] py-3 text-center text-[10px] font-black">GOOD FINDS. BETTER EVERYDAY.</div><div className="mx-auto max-w-[1240px] px-6 py-16"><div className="h-8 w-48 rounded bg-[#E9E9E1]" /><div className="mt-7 h-24 max-w-xl rounded bg-[#E9E9E1]" /><div className="mt-12 aspect-[2/1] rounded-xl bg-[#E9E9E1]" /></div></main>;
+  return (
+    <main className="min-h-screen animate-pulse bg-[#FFFFFF] text-[#080808]">
+      <div className="bg-[#C8F500] py-3 text-center text-[10px] font-black tracking-[0.18em]">GOOD FINDS. BETTER EVERYDAY.</div>
+      <div className="mx-auto grid max-w-[1240px] gap-8 px-5 py-12 sm:px-6 md:grid-cols-2 md:py-20">
+        <div>
+          <div className="h-4 w-32 rounded bg-[#E9E9E1]" />
+          <div className="mt-7 h-32 max-w-xl rounded bg-[#E9E9E1]" />
+          <div className="mt-7 h-12 w-44 rounded bg-[#E9E9E1]" />
+        </div>
+        <div className="aspect-[4/5] rounded-none bg-[#E9E9E1] md:aspect-auto md:min-h-[520px]" />
+      </div>
+    </main>
+  );
 }
 
 async function HomeContent() {
@@ -98,65 +111,66 @@ async function HomeContent() {
     console.warn("Homepage content unavailable; using ALLFINDS defaults.");
   }
   return (
-    <main className="min-h-screen bg-[#FAFAF7] text-[#141414]">
-      <div className="bg-[#D8F36A] py-3 text-center text-[10px] font-black tracking-[0.18em]">
+    <main className="min-h-screen bg-[#FFFFFF] text-[#080808]">
+      <div className="bg-[#C8F500] py-3 text-center text-[10px] font-black tracking-[0.18em]">
         GOOD FINDS. BETTER EVERYDAY.
       </div>
 
       {content.banners.map((banner, index) => (
-        <div key={`${banner.title}-${index}`} className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-[#141414] px-6 py-2 text-center text-xs text-white">
+        <div key={`${banner.title}-${index}`} className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 bg-[#080808] px-5 py-2.5 text-center text-xs text-white sm:px-6">
           <span className="font-bold">{banner.title}</span>
-          {banner.body && <span className="text-white/70">{banner.body}</span>}
-          {banner.label && <Link href={banner.href} className="font-bold underline">{banner.label}</Link>}
+          {banner.body && <span className="text-white/65">{banner.body}</span>}
+          {banner.label && <Link href={banner.href} className="font-bold text-[#C8F500] outline-none underline decoration-[#C8F500] underline-offset-4 focus-visible:ring-2 focus-visible:ring-[#C8F500] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808]">{banner.label}</Link>}
         </div>
       ))}
 
-      <header className="border-b border-black/10">
-        <div className="mx-auto flex h-20 max-w-[1240px] items-center justify-between px-6">
-          <Link href="/" className="text-3xl font-black tracking-[-0.08em]">
-            ALLFINDS<span className="text-[#A4C63C]">.</span>
-          </Link>
+      <HomeHeader navigation={content.navigation} />
 
-          <nav className="hidden gap-8 text-sm font-semibold md:flex">
-            {content.navigation.map((item) => <Link href={item.href} key={`${item.label}-${item.href}`}>{item.label}</Link>)}
-          </nav>
-
-          <div className="flex items-center gap-5 text-sm font-semibold">
-            <a href="/search" aria-label="Search">⌕</a>
-            <a href="/cart">Bag</a>
-          </div>
-        </div>
-      </header>
-
-      <section className="mx-auto grid grid-cols-1 max-w-[1240px] items-center gap-12 px-6 py-16 md:grid-cols-2 md:py-24">
-        <div className="min-w-0">
-          <p className="mb-6 text-[11px] font-black tracking-[0.2em]">
+      <section className="mx-auto grid max-w-[1240px] grid-cols-1 items-stretch px-5 sm:px-6 md:min-h-[620px] md:grid-cols-[0.82fr_1.18fr] lg:min-h-[680px]">
+        <div className="flex min-w-0 flex-col justify-center py-14 md:py-20 md:pr-10 lg:pr-16">
+          <p className="mb-6 flex items-center gap-3 text-[10px] font-black tracking-[0.2em]">
+            <span className="h-2 w-2 bg-[#C8F500]" aria-hidden="true" />
             {content.heroEyebrow}
           </p>
 
-          <h1 className="max-w-[650px] break-words text-5xl font-black leading-[0.96] tracking-[-0.075em] md:text-7xl">
+          <h1 className="max-w-[640px] break-words text-[3.25rem] font-black leading-[0.84] tracking-[-0.065em] sm:text-[4.25rem] md:text-[5.25rem] lg:text-[6.5rem]">
             {content.heroTitle}
           </h1>
 
-          <p className="mt-7 max-w-md text-base leading-7 text-[#66665F]">
+          <p className="mt-7 max-w-md text-base leading-7 text-[#5F5F58] md:text-lg">
             {content.heroDescription}
           </p>
 
-          <a
+          <Link
             href={content.heroButtonHref}
-            className="mt-8 inline-flex items-center gap-8 bg-[#141414] px-7 py-4 text-sm font-bold text-white transition hover:bg-[#333]"
+            className="mt-8 inline-flex h-14 w-full items-center justify-between bg-[#080808] px-6 text-sm font-black text-white outline-none transition hover:bg-[#C8F500] hover:text-[#080808] focus-visible:ring-2 focus-visible:ring-[#080808] focus-visible:ring-offset-4 sm:w-[280px]"
           >
-            {content.heroButtonLabel} <span>↗</span>
-          </a>
+            <span>{content.heroButtonLabel}</span>
+            <span aria-hidden="true" className="text-lg">+</span>
+          </Link>
         </div>
 
-        <div className="relative flex min-w-0 min-h-[340px] items-center justify-center overflow-hidden rounded-2xl bg-[#D8F36A] p-8 md:min-h-[430px]">
-          {content.heroImage && <Image src={content.heroImage.url} alt={content.heroImage.altText || ""} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover opacity-25" />}
-          <div className="relative z-10 flex w-full items-center justify-between gap-3">
-            <p className="text-4xl font-black uppercase leading-[0.95] tracking-[-0.07em] md:text-5xl">
-              {content.heroCardTitle.split("\n").map((line, index) => <span key={`${line}-${index}`} className="block">{line}</span>)}
+        <div className="relative min-h-[420px] overflow-hidden bg-[#C8F500] md:min-h-[620px] lg:min-h-[680px]">
+          {content.heroImage ? (
+            <Image
+              src={content.heroImage.url}
+              alt={content.heroImage.altText || "ALLFINDS featured collection"}
+              fill
+              sizes="(max-width: 768px) 100vw, 59vw"
+              priority
+              className="object-cover"
+            />
+          ) : (
+            <div className="absolute inset-0 bg-[linear-gradient(135deg,#C8F500_0%,#C8F500_68%,#A6C900_100%)]" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#080808]/55 via-transparent to-transparent" />
+          <div className="absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-4 p-6 text-white sm:p-8 md:p-10">
+            <p className="max-w-[360px] text-3xl font-black uppercase leading-[0.92] tracking-[-0.055em] sm:text-4xl">
+              {content.heroCardTitle.split("\n").map((line, index) => (
+                <span key={`${line}-${index}`} className="block">{line}</span>
+              ))}
             </p>
-            <span className="text-7xl font-black tracking-[-0.1em] md:text-9xl">AF.</span>
+            <span className="text-5xl font-black tracking-[-0.08em] text-[#C8F500] sm:text-6xl">AF.</span>
           </div>
         </div>
       </section>
