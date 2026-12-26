@@ -15,6 +15,7 @@ The storefront reads one Storefront-visible Metaobject of type `allfinds_homepag
 | `promotional_banners` | List of Metaobject references | Promotional banner entries below |
 | `brand_promises` | List of Metaobject references | Brand-promise entries below |
 | `navigation_links` | List of Metaobject references | Header navigation entries below |
+| `trending_collection` | Collection reference | Shopify-curated collection used for Trending products |
 | `footer_text` | Multi-line text | Footer brand line |
 
 Create child Metaobject definitions with these types and fields:
@@ -29,6 +30,8 @@ Set the homepage definition to allow one entry and mark it available to the Stor
 If the entry, a field, or the required access is missing, the storefront uses its built-in ALLFINDS defaults. Product and collection details continue to come from Shopify's Storefront API.
 
 Promotional images are optional. When an `image` field references a Shopify image, the storefront displays it in the campaign layout; when absent, the promotion remains text-led.
+
+Select the Shopify collection curated for Trending in `trending_collection`. Products are shown in the collection's Shopify-configured order; the storefront does not infer popularity or sales rankings. New Arrivals instead uses Shopify's product creation date, newest first.
 
 The shared footer uses the supplied brand tagline rather than `footer_text`; the current CMS value is visibly malformed and should be corrected in Shopify Admin before it is displayed again.
 
@@ -61,4 +64,4 @@ Create a Storefront-visible Metaobject definition named `allfinds_faq_item` with
 
 Create and publish one entry per FAQ. The homepage preview and `/pages/faq` use these entries; no sample questions or answers are supplied by the storefront. The Storefront token also needs the existing `unauthenticated_read_metaobjects` scope.
 
-Update `allfinds_homepage.navigation_links` with the desired navigation labels and destinations. The header continues to use this existing CMS field; the footer's collection links use the homepage category references. The support address displayed by the storefront is `support@allfinds.in`. Contact is an email link only; no contact form, newsletter, tracking lookup, payment-method logos, or social links are configured by this code.
+The premium header uses the homepage category references and promotional banners for its Shop mega menu and campaign feature. The top-level navigation labels and route destinations follow the storefront information architecture. The footer's collection links use the homepage category references. The support address displayed by the storefront is `support@allfinds.in`. Contact is an email link only; no contact form, newsletter, tracking lookup, payment-method logos, or social links are configured by this code.

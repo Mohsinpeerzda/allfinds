@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import HomeHeader from "@/components/HomeHeader";
+import { customerPages } from "@/lib/customer-pages";
 import { getHomepageContent } from "@/lib/shopify";
 
 export default function SiteHeader() {
@@ -10,6 +11,13 @@ export default function SiteHeader() {
 async function HeaderContent() {
   await connection();
   const content = await getHomepageContent();
+  const categories = content.categories.filter((category, index, allCategories) =>
+    category.collectionHandle !== "all" &&
+    allCategories.findIndex((item) => item.collectionHandle === category.collectionHandle) === index,
+  );
+  const customerCareLinks = customerPages
+    .filter((page) => page.group === "care")
+    .map((page) => ({ label: page.label, href: `/pages/${page.handle}` }));
 
   return (
     <>
@@ -17,7 +25,7 @@ async function HeaderContent() {
         <span className="h-1.5 w-1.5 rounded-full bg-[#C8F500]" aria-hidden="true" />
         GOOD FINDS. BETTER EVERYDAY.
       </div>
-      <HomeHeader navigation={content.navigation} />
+      <HomeHeader categories={categories} campaign={content.banners[0] || null} customerCareLinks={customerCareLinks} />
     </>
   );
 }

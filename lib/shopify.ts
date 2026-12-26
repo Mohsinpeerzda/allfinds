@@ -70,6 +70,7 @@ export type HomepageContent = {
   categories: HomepageCategory[];
   promises: HomepagePromise[];
   navigation: HomepageLink[];
+  trendingCollectionHandle: string | null;
   footerText: string;
 };
 export type ShopifyContentPage = {
@@ -201,7 +202,9 @@ export async function getProductsPage({
   after,
   before,
   query,
-}: { first?: number; after?: string; before?: string; query?: string }): Promise<ShopifyPage<ShopifyProduct>> {
+  sortKey,
+  reverse,
+}: { first?: number; after?: string; before?: string; query?: string; sortKey?: "CREATED_AT"; reverse?: boolean }): Promise<ShopifyPage<ShopifyProduct>> {
   "use cache";
   cacheLife("minutes");
   const pageSize = Number.isInteger(first) ? Math.min(Math.max(first, 1), 50) : 24;
@@ -210,8 +213,16 @@ export async function getProductsPage({
   }
   try {
     const data = await shopifyFetch<{ products: { nodes: ShopifyProduct[]; pageInfo: ShopifyPageInfo } }>(
-      `query ProductsPage($first: Int, $last: Int, $after: String, $before: String, $query: String) { products(first: $first, last: $last, after: $after, before: $before, query: $query) { nodes { ${productSummaryFields} } pageInfo { startCursor endCursor hasPreviousPage hasNextPage } } }`,
-      { first: before ? null : pageSize, last: before ? pageSize : null, after: after || null, before: before || null, query: query || null },
+      `query ProductsPage($first: Int, $last: Int, $after: String, $before: String, $query: String, $sortKey: ProductSortKeys, $reverse: Boolean) { products(first: $first, last: $last, after: $after, before: $before, query: $query, sortKey: $sortKey, reverse: $reverse) { nodes { ${productSummaryFields} } pageInfo { startCursor endCursor hasPreviousPage hasNextPage } } }`,
+      {
+        first: before ? null : pageSize,
+        last: before ? pageSize : null,
+        after: after || null,
+        before: before || null,
+        query: query || null,
+        sortKey: sortKey || null,
+        reverse: reverse ?? null,
+      },
     );
     return { ...data.products, error: false };
   } catch {
@@ -362,6 +373,7 @@ export const defaultHomepageContent: HomepageContent = {
     { label: "Trending", href: "/#trending" },
     { label: "About", href: "/#about" },
   ],
+  trendingCollectionHandle: null,
   footerText: "Good finds. Better everyday.",
 };
 
@@ -425,6 +437,12 @@ export async function getHomepageContent(): Promise<HomepageContent> {
       const label = textField(values, "label", "Discover");
       return { label, href: safeContentHref(values.get("url")?.value, "/collections") };
     });
+    const trendingCollection = fields.get("trending_collection")?.reference;
+    const trendingCollectionHandle =
+      trendingCollection?.__typename === "Collection" &&
+      /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(trendingCollection.handle || "")
+        ? trendingCollection.handle!
+        : null;
     const banners = referencedMetaobjects("promotional_banners").map((reference) => {
       const values = fieldMap(reference.fields);
       return {
@@ -447,6 +465,7 @@ export async function getHomepageContent(): Promise<HomepageContent> {
       categories: categories.length ? categories : fallback.categories,
       promises: promises.length ? promises : fallback.promises,
       navigation: navigation.length ? navigation : fallback.navigation,
+      trendingCollectionHandle,
       footerText: textField(fields, "footer_text", fallback.footerText),
     };
   } catch {

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { connection } from "next/server";
-import { getAllCatalogHandles, getPublishedCustomerPageHandles } from "@/lib/shopify";
+import { getAllCatalogHandles, getHomepageContent, getPublishedCustomerPageHandles } from "@/lib/shopify";
 import { getSiteUrl } from "@/lib/site-url";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -12,7 +12,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: new URL("/", baseUrl).toString(), changeFrequency: "daily", priority: 1 },
     { url: new URL("/collections", baseUrl).toString(), changeFrequency: "daily", priority: 0.8 },
     { url: new URL("/collections/all", baseUrl).toString(), changeFrequency: "daily", priority: 0.8 },
+    { url: new URL("/new-arrivals", baseUrl).toString(), changeFrequency: "daily", priority: 0.8 },
+    { url: new URL("/the-edit", baseUrl).toString(), changeFrequency: "weekly", priority: 0.7 },
   ];
+  let trendingConfigured = false;
+  try {
+    trendingConfigured = Boolean((await getHomepageContent()).trendingCollectionHandle);
+  } catch (error) {
+    console.error("Sitemap Trending selection fetch failed; omitting Trending route.", error);
+  }
+  if (trendingConfigured) {
+    base.push({ url: new URL("/trending", baseUrl).toString(), changeFrequency: "daily", priority: 0.8 });
+  }
   let customerPages: MetadataRoute.Sitemap = [];
   try {
     const handles = await getPublishedCustomerPageHandles();

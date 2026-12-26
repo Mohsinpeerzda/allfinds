@@ -3,9 +3,21 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { addCartLine, createCart, getProductVariantById, removeCartLine, updateCartLine } from "@/lib/shopify";
+import { addCartLine, createCart, getCart, getProductVariantById, removeCartLine, updateCartLine, type ShopifyCart } from "@/lib/shopify";
 
 const cartCookie = "allfinds-cart-id";
+const cartLineIdPattern = /^gid:\/\/shopify\/CartLine\/[A-Za-z0-9-]+(?:\?cart=[A-Za-z0-9_-]+)?$/;
+
+type DrawerCart = Omit<ShopifyCart, "id">;
+
+function toDrawerCart(cart: ShopifyCart): DrawerCart {
+  return {
+    checkoutUrl: cart.checkoutUrl,
+    totalQuantity: cart.totalQuantity,
+    cost: cart.cost,
+    lines: cart.lines,
+  };
+}
 
 function getQuantity(formData: FormData) {
   const value = Number(formData.get("quantity"));
@@ -43,7 +55,7 @@ export async function changeCartQuantity(formData: FormData) {
   const quantity = getQuantity(formData);
   const jar = await cookies();
   const cartId = jar.get(cartCookie)?.value;
-  if (!cartId || !/^gid:\/\/shopify\/CartLine\/[A-Za-z0-9-]+(?:\?cart=[A-Za-z0-9_-]+)?$/.test(lineId)) throw new Error("Cart item could not be found.");
+  if (!cartId || !cartLineIdPattern.test(lineId)) throw new Error("Cart item could not be found.");
   await updateCartLine(cartId, lineId, quantity);
   revalidatePath("/cart");
 }
@@ -52,9 +64,55 @@ export async function removeFromBag(formData: FormData) {
   const lineId = String(formData.get("lineId") || "");
   const jar = await cookies();
   const cartId = jar.get(cartCookie)?.value;
-  if (!cartId || !/^gid:\/\/shopify\/CartLine\/[A-Za-z0-9-]+(?:\?cart=[A-Za-z0-9_-]+)?$/.test(lineId)) throw new Error("Cart item could not be found.");
+  if (!cartId || !cartLineIdPattern.test(lineId)) throw new Error("Cart item could not be found.");
   await removeCartLine(cartId, lineId);
   revalidatePath("/cart");
+}
+
+export async function getDrawerCart(): Promise<{ cart: DrawerCart | null; error: boolean }> {
+  const cartId = (await cookies()).get(cartCookie)?.value;
+  if (!cartId) return { cart: null, error: false };
+
+  try {
+    const cart = await getCart(cartId);
+    return { cart: cart ? toDrawerCart(cart) : null, error: false };
+  } catch (error) {
+    console.error("Unable to load Shopify bag drawer:", error);
+    return { cart: null, error: true };
+  }
+}
+
+export async function updateDrawerLine(lineId: string, quantity: number): Promise<{ cart: DrawerCart | null; error: string | null }> {
+  if (!cartLineIdPattern.test(lineId)) return { cart: null, error: "Cart item could not be found." };
+  if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return { cart: null, error: "Choose a quantity between 1 and 99." };
+
+  const cartId = (await cookies()).get(cartCookie)?.value;
+  if (!cartId) return { cart: null, error: "Your bag could not be found. Please refresh and try again." };
+
+  try {
+    const cart = await updateCartLine(cartId, lineId, quantity);
+    revalidatePath("/cart");
+    return { cart: toDrawerCart(cart), error: null };
+  } catch (error) {
+    console.error("Unable to update Shopify bag drawer quantity:", error);
+    return { cart: null, error: "We couldn’t update this item. Please try again." };
+  }
+}
+
+export async function removeDrawerLine(lineId: string): Promise<{ cart: DrawerCart | null; error: string | null }> {
+  if (!cartLineIdPattern.test(lineId)) return { cart: null, error: "Cart item could not be found." };
+
+  const cartId = (await cookies()).get(cartCookie)?.value;
+  if (!cartId) return { cart: null, error: "Your bag could not be found. Please refresh and try again." };
+
+  try {
+    const cart = await removeCartLine(cartId, lineId);
+    revalidatePath("/cart");
+    return { cart: toDrawerCart(cart), error: null };
+  } catch (error) {
+    console.error("Unable to remove Shopify bag drawer item:", error);
+    return { cart: null, error: "We couldn’t remove this item. Please try again." };
+  }
 }
 
 export async function clearInvalidBag() {

@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { ProductGrid } from "@/components/ProductCard";
-import { defaultHomepageContent, getFaqItems, getHomepageContent, getProducts, type ShopifyFaqItem, type ShopifyProduct } from "@/lib/shopify";
+import { defaultHomepageContent, getCollectionProductsPage, getFaqItems, getHomepageContent, type ShopifyFaqItem } from "@/lib/shopify";
 import { supportEmail } from "@/lib/customer-pages";
 
 function ProductGridFallback() {
@@ -24,40 +24,52 @@ function ProductGridFallback() {
   );
 }
 
-async function TrendingProducts() {
+async function TrendingProducts({ collectionHandle }: { collectionHandle: string | null }) {
   await connection();
-  let products: ShopifyProduct[] = [];
-  let unavailable = false;
-  try {
-    products = await getProducts(12);
-  } catch (error) {
-    console.error("Homepage products unavailable.", error);
-    unavailable = true;
+  if (!collectionHandle) {
+    return (
+      <div className="border border-[#E4E1D9] bg-[#EDEBE4] p-8 sm:p-10">
+        <h3 className="font-serif text-xl">A considered selection is on its way.</h3>
+        <p className="mt-2 text-sm text-black/60">The Trending collection has not been selected in Shopify yet.</p>
+      </div>
+    );
+  }
+
+  const result = await getCollectionProductsPage(collectionHandle);
+  const unavailable = result.products.error;
+  const products = result.products.nodes;
+  if (!result.collection && !unavailable) {
+    return (
+      <div role="alert" className="border border-[#E4E1D9] bg-[#EDEBE4] p-8 sm:p-10">
+        <h3 className="font-serif text-xl">The selected Trending collection is unavailable.</h3>
+        <p className="mt-2 text-sm text-black/60">Please review the collection reference in the homepage Shopify content.</p>
+      </div>
+    );
   }
 
   return (
     <>
       <div className="flex flex-wrap items-end justify-between gap-5 border-b border-[#E4E1D9] pb-5">
         <div>
-          <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">THE CURRENT EDIT</p>
-          <h2 className="mt-3 font-serif text-4xl font-normal tracking-[-0.045em] sm:text-5xl">Worth a closer look</h2>
+          <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">SHOPIFY-CURATED SELECTION</p>
+          <h2 className="mt-3 font-serif text-4xl font-normal tracking-[-0.045em] sm:text-5xl">{result.collection?.title || "Trending finds"}</h2>
         </div>
         {!unavailable && products.length > 0 && (
-          <Link href="/collections/all" className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
-            SHOP ALL FINDS <span aria-hidden="true">↗</span>
+          <Link href="/trending" className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
+            VIEW THE SELECTION <span aria-hidden="true">↗</span>
           </Link>
         )}
       </div>
 
       {unavailable ? (
         <div role="alert" className="mt-8 border border-[#E4E1D9] bg-[#F8F7F3] p-6 sm:p-8">
-          <h3 className="font-serif text-xl">Trending finds are temporarily unavailable.</h3>
+          <h3 className="font-serif text-xl">This selection is temporarily unavailable.</h3>
           <p className="mt-2 text-sm text-black/60">Please try again shortly.</p>
         </div>
       ) : products.length === 0 ? (
         <div className="mt-8 border border-[#E4E1D9] bg-[#F8F7F3] p-8 sm:p-10">
-          <h3 className="font-serif text-xl">No finds are available right now.</h3>
-          <p className="mt-2 text-sm text-black/60">Explore all finds to check what is currently in the shop.</p>
+          <h3 className="font-serif text-xl">No products are in this selection right now.</h3>
+          <p className="mt-2 text-sm text-black/60">Explore all finds to see the full collection.</p>
           <Link href="/collections/all" className="mt-5 inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">EXPLORE ALL FINDS <span aria-hidden="true">↗</span></Link>
         </div>
       ) : (
@@ -231,7 +243,7 @@ async function HomeContent() {
 
       <section id="trending" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
         <Suspense fallback={<ProductGridFallback />}>
-          <TrendingProducts />
+          <TrendingProducts collectionHandle={content.trendingCollectionHandle} />
         </Suspense>
       </section>
 
