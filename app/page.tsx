@@ -3,9 +3,10 @@ import Link from "next/link";
 import Image from "next/image";
 import { connection } from "next/server";
 import { Suspense } from "react";
-import HomeHeader from "@/components/HomeHeader";
+import { FaqAccordion } from "@/components/FaqAccordion";
 import { ProductGrid } from "@/components/ProductCard";
-import { defaultHomepageContent, getHomepageContent, getProducts, type ShopifyProduct } from "@/lib/shopify";
+import { defaultHomepageContent, getFaqItems, getHomepageContent, getProducts, type ShopifyFaqItem, type ShopifyProduct } from "@/lib/shopify";
+import { supportEmail } from "@/lib/customer-pages";
 
 function ProductGridFallback() {
   return (
@@ -68,6 +69,39 @@ async function TrendingProducts() {
   );
 }
 
+async function FaqPreview() {
+  let items: ShopifyFaqItem[];
+  try {
+    items = await getFaqItems();
+  } catch (error) {
+    console.error("Homepage FAQ content unavailable.", error);
+    return (
+      <section aria-labelledby="faq-heading" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+        <h2 id="faq-heading" className="font-serif text-4xl tracking-[-0.045em] sm:text-5xl">Frequently asked questions</h2>
+        <p role="alert" className="mt-6 text-sm text-black/60">FAQ content is temporarily unavailable.</p>
+      </section>
+    );
+  }
+  if (items.length === 0) return null;
+
+  return (
+    <section aria-labelledby="faq-heading" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+      <div className="flex flex-wrap items-end justify-between gap-5">
+        <div>
+          <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">A LITTLE MORE TO KNOW</p>
+          <h2 id="faq-heading" className="mt-3 font-serif text-4xl tracking-[-0.045em] sm:text-5xl">Frequently asked questions</h2>
+        </div>
+        <Link href="/pages/faq" className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
+          VISIT THE HELP CENTRE <span aria-hidden="true">↗</span>
+        </Link>
+      </div>
+      <div className="mt-8">
+        <FaqAccordion items={items.slice(0, 4)} />
+      </div>
+    </section>
+  );
+}
+
 export default function Home() {
   return <Suspense fallback={<HomeLoading />}><HomeContent /></Suspense>;
 }
@@ -75,7 +109,6 @@ export default function Home() {
 function HomeLoading() {
   return (
     <main className="min-h-screen animate-pulse bg-[#F8F7F3] text-[#171714]">
-      <div className="h-9 bg-[#EDEBE4]" />
       <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-14">
         <div className="flex flex-col justify-center">
           <div className="h-3 w-36 bg-[#EDEBE4]" />
@@ -97,14 +130,7 @@ async function HomeContent() {
     console.warn("Homepage content unavailable; using ALLFINDS defaults.");
   }
   return (
-    <main className="min-h-screen bg-[#F8F7F3] text-[#171714]">
-      <div className="flex items-center justify-center gap-2 border-b border-[#E4E1D9] bg-[#EDEBE4] px-4 py-2.5 text-center text-[9px] font-semibold tracking-[0.2em] sm:text-[10px]">
-        <span className="h-1.5 w-1.5 rounded-full bg-[#C8F500]" aria-hidden="true" />
-        GOOD FINDS. BETTER EVERYDAY.
-      </div>
-
-      <HomeHeader navigation={content.navigation} />
-
+    <main className="bg-[#F8F7F3] text-[#171714]">
       <section className="mx-auto grid max-w-[1440px] items-center gap-8 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12 lg:px-12 lg:py-10">
         <div className="flex min-w-0 flex-col justify-center py-6 lg:py-12">
           <p className="mb-6 flex items-center gap-3 text-[9px] font-semibold tracking-[0.22em] text-black/55 sm:mb-8">
@@ -267,26 +293,34 @@ async function HomeContent() {
         </section>
       )}
 
-      <footer className="bg-[#171714] px-5 py-12 text-white sm:px-8 sm:py-16 lg:px-12">
-        <div className="mx-auto grid max-w-[1440px] gap-10 sm:grid-cols-[1fr_auto] sm:items-end">
-          <div>
-            <p className="text-3xl font-semibold tracking-[-0.085em]">ALLFINDS<span className="text-[#C8F500]">.</span></p>
-            <p className="mt-3 max-w-md text-sm leading-6 text-white/60">{content.footerText}</p>
-          </div>
-          {content.navigation.length > 0 && (
-            <nav aria-label="Footer navigation" className="flex flex-wrap gap-x-6 gap-y-3">
-              {content.navigation.map((item) => (
-                <Link key={`${item.label}-${item.href}`} href={item.href} className="text-xs font-medium text-white/70 outline-none transition hover:text-white focus-visible:ring-2 focus-visible:ring-[#C8F500]">
-                  {item.label}
-                </Link>
-              ))}
-            </nav>
-          )}
-          <p className="border-t border-white/15 pt-5 text-[10px] tracking-[0.08em] text-white/40 sm:col-span-2">
-            © {new Date().getFullYear()} ALLFINDS. All rights reserved.
-          </p>
+      <section aria-labelledby="assurance-heading" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+        <div className="max-w-2xl">
+          <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">HERE WHEN YOU NEED US</p>
+          <h2 id="assurance-heading" className="mt-3 font-serif text-4xl tracking-[-0.045em] sm:text-5xl">Good service, clearly explained.</h2>
         </div>
-      </footer>
+        <div className="mt-8 grid gap-0 border-y border-[#E4E1D9] sm:grid-cols-2 lg:grid-cols-4">
+          <article className="border-b border-[#E4E1D9] py-6 sm:border-r sm:pr-6 lg:border-b-0">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em]">Shopify checkout</h3>
+            <p className="mt-3 text-sm leading-6 text-black/60">Checkout is completed through Shopify. Shipping charges and taxes are shown for your order at checkout.</p>
+          </article>
+          <article className="border-b border-[#E4E1D9] py-6 sm:pl-6 lg:border-b-0 lg:border-r lg:pr-6">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em]">Order updates</h3>
+            <p className="mt-3 text-sm leading-6 text-black/60">Dispatch and tracking details are shared by the fulfilment partner when available.</p>
+          </article>
+          <article className="border-b border-[#E4E1D9] py-6 sm:border-r sm:pr-6 lg:border-b-0 lg:pl-6">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em]">Returns & refunds</h3>
+            <p className="mt-3 text-sm leading-6 text-black/60">Read the returns and refunds page for the latest information before placing an order.</p>
+            <Link href="/pages/returns-refunds" className="mt-3 inline-flex text-xs font-semibold underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">Read return information</Link>
+          </article>
+          <article className="py-6 sm:pl-6">
+            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em]">Personal support</h3>
+            <p className="mt-3 text-sm leading-6 text-black/60">Need help with an order or a question?</p>
+            <a href={`mailto:${supportEmail}`} className="mt-3 inline-flex text-xs font-semibold underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">{supportEmail}</a>
+          </article>
+        </div>
+      </section>
+
+      <Suspense fallback={null}><FaqPreview /></Suspense>
     </main>
   );
 }

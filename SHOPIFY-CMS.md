@@ -29,3 +29,36 @@ Set the homepage definition to allow one entry and mark it available to the Stor
 If the entry, a field, or the required access is missing, the storefront uses its built-in ALLFINDS defaults. Product and collection details continue to come from Shopify's Storefront API.
 
 Promotional images are optional. When an `image` field references a Shopify image, the storefront displays it in the campaign layout; when absent, the promotion remains text-led.
+
+The shared footer uses the supplied brand tagline rather than `footer_text`; the current CMS value is visibly malformed and should be corrected in Shopify Admin before it is displayed again.
+
+## Customer pages and FAQs
+
+Create Shopify Pages with these exact handles. Their titles, body copy, and SEO fields are read from Shopify:
+
+| Handle | Page |
+| --- | --- |
+| `about` | About ALLFINDS |
+| `contact` | Contact |
+| `faq` | Frequently asked questions |
+| `shipping-policy` | Shipping information |
+| `returns-refunds` | Returns & refunds |
+| `track-order` | Order tracking |
+| `privacy-policy` | Privacy policy |
+| `terms-and-conditions` | Terms & conditions |
+
+The Storefront API token must include `unauthenticated_read_content` to read Shopify Pages. Pages must be published and available to the Storefront API to supply their content. If a page is missing or content access is unavailable, the route shows a clear support/pending message and remains `noindex`.
+
+Policy pages stay `noindex` and out of the sitemap until their body includes the exact marker `[[ALLFINDS:READY]]` and contains no unresolved `[[PENDING: ...]]` markers. The ready marker is removed from the rendered page. Use visible pending markers to call out facts that still need confirmation; remove them and add the ready marker only after the page is complete and approved. Do not put unverified guarantees, legal details, shipping estimates, or return terms in a ready page.
+
+Shopify Page HTML is rendered through a strict allowlist of common text, heading, list, table, and link elements. Scripts, styles, embedded media, and unsupported attributes are removed. Use normal headings and links in the Shopify page editor rather than inline formatting or scripts.
+
+Create a Storefront-visible Metaobject definition named `allfinds_faq_item` with:
+
+- `question` (single-line text)
+- `answer` (multi-line text)
+- `sort_order` (number; lower values appear first)
+
+Create and publish one entry per FAQ. The homepage preview and `/pages/faq` use these entries; no sample questions or answers are supplied by the storefront. The Storefront token also needs the existing `unauthenticated_read_metaobjects` scope.
+
+Update `allfinds_homepage.navigation_links` with the desired navigation labels and destinations. The header continues to use this existing CMS field; the footer's collection links use the homepage category references. The support address displayed by the storefront is `support@allfinds.in`. Contact is an email link only; no contact form, newsletter, tracking lookup, payment-method logos, or social links are configured by this code.

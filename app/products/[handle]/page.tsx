@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
 }
 
 export default function ProductPage({ params }: { params: Promise<{ handle: string }> }) {
-  return <Suspense fallback={<div className="min-h-[70vh] animate-pulse bg-[#FAFAF7]" />}><ProductContent params={params} /></Suspense>;
+  return <Suspense fallback={<div className="min-h-[60vh] animate-pulse bg-[#F8F7F3]" />}><ProductContent params={params} /></Suspense>;
 }
 
 async function ProductContent({ params }: { params: Promise<{ handle: string }> }) {
@@ -43,27 +43,27 @@ async function ProductContent({ params }: { params: Promise<{ handle: string }> 
   const images = productImages.length ? productImages : product.featuredImage ? [product.featuredImage] : [];
 
   return (
-    <main className="min-h-screen bg-[#FAFAF7] px-6 py-10 text-[#141414] md:py-16">
+    <main className="bg-[#F8F7F3] px-5 py-10 text-[#171714] sm:px-8 md:py-16">
       <div className="mx-auto max-w-[1100px]">
-        <Link href="/collections/all" className="text-sm font-semibold text-[#66665F]">← Back to finds</Link>
+        <Link href="/collections/all" className="text-xs font-semibold text-black/55 outline-none hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">← Back to finds</Link>
         <div className="mt-8 grid min-w-0 gap-10 md:grid-cols-2 md:gap-14">
           <div className="grid min-w-0 grid-cols-2 gap-3">
             {images.map((image, index) => (
-              <div key={`${image.url}-${index}`} className={`relative aspect-[4/5] overflow-hidden rounded-xl bg-[#E9E9E1] ${index === 0 && images.length > 1 ? "col-span-2" : ""}`}>
+              <div key={`${image.url}-${index}`} className={`relative aspect-[4/5] overflow-hidden bg-[#EDEBE4] ${index === 0 && images.length > 1 ? "col-span-2" : ""}`}>
                 <Image src={image.url} alt={image.altText || product.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
               </div>
             ))}
-            {images.length === 0 && <div className="col-span-2 flex aspect-[4/5] items-center justify-center rounded-xl bg-[#E9E9E1]">ALLFINDS</div>}
+            {images.length === 0 && <div className="col-span-2 flex aspect-[4/5] items-center justify-center bg-[#EDEBE4] font-serif text-2xl">ALLFINDS.</div>}
           </div>
           <div className="min-w-0 py-2">
-            <p className="text-[10px] font-black tracking-[0.2em]">GOOD FINDS. BETTER EVERYDAY.</p>
-            <h1 className="mt-4 break-words text-4xl font-black leading-tight tracking-[-0.06em] md:text-5xl">{product.title}</h1>
+            <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">GOOD FINDS. BETTER EVERYDAY.</p>
+            <h1 className="mt-4 break-words font-serif text-4xl font-normal leading-tight tracking-[-0.045em] sm:text-5xl">{product.title}</h1>
             <p className={`mt-3 text-sm font-semibold ${product.availableForSale ? "text-green-700" : "text-[#777]"}`}>{product.availableForSale ? "Available" : "Sold out"}</p>
-            <p className="mt-6 whitespace-pre-line text-sm leading-7 text-[#66665F]">{product.description || "A thoughtful find for everyday life."}</p>
+            <p className="mt-6 whitespace-pre-line text-sm leading-7 text-black/60">{product.description || "A thoughtful find for everyday life."}</p>
 
             {availableVariants.length > 0 ? (
               <VariantPurchaseForm variants={variants} />
-            ) : <p className="mt-8 rounded-lg bg-[#E9E9E1] p-4 text-sm font-semibold">This find is currently sold out.</p>}
+            ) : <p className="mt-8 border border-[#E4E1D9] bg-[#EDEBE4] p-4 text-sm font-semibold">This find is currently sold out.</p>}
           </div>
         </div>
       </div>

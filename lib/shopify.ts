@@ -1,6 +1,7 @@
 import "server-only";
 
 import { cacheLife } from "next/cache";
+import { customerPages, isCustomerPageReady } from "@/lib/customer-pages";
 
 const domain = process.env.SHOPIFY_STORE_DOMAIN;
 const token = process.env.SHOPIFY_STOREFRONT_PRIVATE_TOKEN;
@@ -71,6 +72,14 @@ export type HomepageContent = {
   navigation: HomepageLink[];
   footerText: string;
 };
+export type ShopifyContentPage = {
+  handle: string;
+  title: string;
+  body: string;
+  bodySummary: string;
+  seo: { title: string | null; description: string | null } | null;
+};
+export type ShopifyFaqItem = { id: string; question: string; answer: string };
 export type ShopifyCartLine = {
   id: string;
   quantity: number;
@@ -326,7 +335,7 @@ type CmsField = {
   reference?: CmsReference | null;
   references?: { nodes: CmsReference[] } | null;
 };
-type CmsMetaobject = { fields: CmsField[] };
+type CmsMetaobject = { id?: string; handle?: string; fields: CmsField[] };
 
 export const defaultHomepageContent: HomepageContent = {
   heroEyebrow: "THE EVERYDAY EDIT",
@@ -444,6 +453,69 @@ export async function getHomepageContent(): Promise<HomepageContent> {
     console.warn("Homepage Metaobjects unavailable; using ALLFINDS defaults.");
     return fallback;
   }
+}
+
+export async function getCustomerPages(): Promise<{ pages: ShopifyContentPage[]; error: boolean }> {
+  "use cache";
+  cacheLife("minutes");
+  try {
+    const selections = customerPages.map(({ handle }) => {
+      const alias = `customer_${handle.replace(/-/g, "_")}`;
+      return `${alias}: page(handle: "${handle}") { handle title body bodySummary seo { title description } }`;
+    });
+    const data = await shopifyFetch<Record<string, ShopifyContentPage | null>>(
+      `query AllfindsCustomerPages { ${selections.join(" ")} }`,
+    );
+    return {
+      pages: customerPages.flatMap(({ handle }) => {
+        const page = data[`customer_${handle.replace(/-/g, "_")}`];
+        return page ? [page] : [];
+      }),
+      error: false,
+    };
+  } catch (error) {
+    console.error("Shopify customer pages unavailable.", error);
+    return { pages: [], error: true };
+  }
+}
+
+export async function getPublishedCustomerPageHandles(): Promise<string[]> {
+  const result = await getCustomerPages();
+  if (result.error) return [];
+  const readyPages = result.pages.filter((page) => isCustomerPageReady(page.body));
+  if (!readyPages.some((page) => page.handle === "faq")) return readyPages.map((page) => page.handle);
+
+  let hasFaqContent = false;
+  try {
+    hasFaqContent = (await getFaqItems()).length > 0;
+  } catch (error) {
+    console.error("FAQ content unavailable while generating the sitemap.", error);
+  }
+  return readyPages
+    .filter((page) => page.handle !== "faq" || hasFaqContent)
+    .map((page) => page.handle);
+}
+
+export async function getFaqItems(): Promise<ShopifyFaqItem[]> {
+  "use cache";
+  cacheLife("minutes");
+  const data = await shopifyFetch<{ metaobjects: { nodes: CmsMetaobject[] } }>(
+    `query AllfindsFaq { metaobjects(type: "allfinds_faq_item", first: 50) { nodes { id handle fields { key value } } } }`,
+  );
+  return data.metaobjects.nodes
+    .map((item, index) => {
+      const fields = fieldMap(item.fields);
+      const parsedOrder = Number(fields.get("sort_order")?.value);
+      return {
+        id: item.id || item.handle || `faq-${index}`,
+        question: fields.get("question")?.value?.trim() || "",
+        answer: fields.get("answer")?.value?.trim() || "",
+        order: Number.isFinite(parsedOrder) ? parsedOrder : index,
+      };
+    })
+    .filter((item) => item.question && item.answer)
+    .sort((left, right) => left.order - right.order)
+    .map(({ id, question, answer }) => ({ id, question, answer }));
 }
 
 const cartFields = `

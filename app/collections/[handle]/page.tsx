@@ -9,7 +9,7 @@ import { getCollectionByHandle, getCollectionProductsPage, getProductsPage, type
 import { getSiteUrl } from "@/lib/site-url";
 
 export default function CollectionPage({ params, searchParams }: { params: Promise<{ handle: string }>; searchParams: Promise<{ after?: string | string[]; before?: string | string[] }> }) {
-  return <Suspense fallback={<div className="min-h-[70vh] animate-pulse bg-[#FAFAF7]" />}><CollectionContent params={params} searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<div className="min-h-[60vh] animate-pulse bg-[#F8F7F3]" />}><CollectionContent params={params} searchParams={searchParams} /></Suspense>;
 }
 
 async function CollectionContent({ params, searchParams }: { params: Promise<{ handle: string }>; searchParams: Promise<{ after?: string | string[]; before?: string | string[] }> }) {
@@ -34,14 +34,14 @@ async function CollectionContent({ params, searchParams }: { params: Promise<{ h
   const title = all ? "All finds" : collection?.title || handle;
 
   return (
-    <main className="min-h-screen bg-[#FAFAF7] px-6 py-14 text-[#141414]">
+    <main className="bg-[#F8F7F3] px-5 py-14 text-[#171714] sm:px-8 sm:py-20">
       <div className="mx-auto max-w-[1240px]">
-        <p className="text-[10px] font-black tracking-[0.2em]">{all ? "THE EVERYDAY EDIT" : "CURATED FOR YOU"}</p>
-        <h1 className="mt-3 text-4xl font-black tracking-[-0.06em] md:text-5xl">{title}</h1>
-        {!all && collection?.description && <p className="mt-4 max-w-2xl text-sm leading-7 text-[#66665F]">{collection.description}</p>}
+        <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">{all ? "THE EVERYDAY EDIT" : "CURATED FOR YOU"}</p>
+        <h1 className="mt-3 font-serif text-5xl font-normal tracking-[-0.05em] sm:text-6xl">{title}</h1>
+        {!all && collection?.description && <p className="mt-4 max-w-2xl text-sm leading-7 text-black/60">{collection.description}</p>}
         <div className="mt-9">
           {result.error ? (
-            <p role="alert" className="rounded-xl bg-[#E9E9E1] p-8 text-sm">Products could not be loaded. <Link className="font-bold underline" href={base}>Try again</Link>.</p>
+            <p role="alert" className="border border-[#E4E1D9] bg-[#EDEBE4] p-8 text-sm">Products could not be loaded. <Link className="font-semibold underline underline-offset-4" href={base}>Try again</Link>.</p>
           ) : <ProductGrid products={result.nodes} />}
         </div>
         {!result.error && <PaginationControls previousHref={previousHref} nextHref={nextHref} />}

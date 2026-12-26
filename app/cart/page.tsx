@@ -21,11 +21,11 @@ export const metadata: Metadata = {
 
 export default function CartPage() {
   return (
-    <main className="min-h-screen bg-[#FAFAF7] px-6 py-14 text-[#141414]">
+    <main className="bg-[#F8F7F3] px-5 py-14 text-[#171714] sm:px-8 sm:py-20">
       <div className="mx-auto max-w-[900px]">
-        <p className="text-[10px] font-black tracking-[0.2em]">YOUR EVERYDAY FINDS</p>
-        <h1 className="mt-3 text-4xl font-black tracking-[-0.06em]">Your bag</h1>
-        <Suspense fallback={<p className="mt-9 rounded-xl bg-[#E9E9E1] p-8 text-sm">Opening your bag…</p>}><CartContent /></Suspense>
+        <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">YOUR EVERYDAY FINDS</p>
+        <h1 className="mt-3 font-serif text-5xl font-normal tracking-[-0.05em] sm:text-6xl">Your bag</h1>
+        <Suspense fallback={<p className="mt-9 border-y border-[#E4E1D9] py-8 text-sm">Opening your bag…</p>}><CartContent /></Suspense>
       </div>
     </main>
   );
@@ -48,35 +48,35 @@ async function CartContent() {
   return (
     <>
         {unavailable ? (
-          <div className="mt-9 rounded-xl bg-[#E9E9E1] p-8 text-sm">
+          <div className="mt-9 border border-[#E4E1D9] bg-[#EDEBE4] p-8 text-sm">
             <p>Your saved bag is unavailable. Start a fresh bag to keep shopping.</p>
-            <form action={clearInvalidBag}><button className="mt-5 bg-[#141414] px-5 py-3 text-xs font-bold text-white">Start a fresh bag</button></form>
+            <form action={clearInvalidBag}><button className="mt-5 bg-[#171714] px-5 py-3 text-xs font-semibold text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Start a fresh bag</button></form>
           </div>
         ) : !cart || cart.lines.nodes.length === 0 ? (
-          <div className="mt-9 rounded-xl bg-[#E9E9E1] p-10 text-center">
-            <h2 className="text-xl font-bold">Your bag is waiting for a good find.</h2>
-            <Link href="/collections/all" className="mt-6 inline-block bg-[#141414] px-6 py-4 text-sm font-bold text-white">Shop all finds</Link>
+          <div className="mt-9 border border-[#E4E1D9] bg-[#EDEBE4] p-8 text-center sm:p-10">
+            <h2 className="font-serif text-2xl">Your bag is waiting for a good find.</h2>
+            <Link href="/collections/all" className="mt-6 inline-flex min-h-14 items-center bg-[#171714] px-6 text-[10px] font-semibold tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Shop all finds</Link>
           </div>
         ) : (
           <>
             <div className="mt-9 divide-y divide-black/10 border-y border-black/10">
               {cart.lines.nodes.map((line) => (
                 <article key={line.id} className="grid grid-cols-[84px_minmax(0,1fr)] gap-4 py-5 sm:grid-cols-[100px_minmax(0,1fr)_auto] sm:items-center">
-                  <div className="relative aspect-[4/5] overflow-hidden rounded-lg bg-[#E9E9E1]">
+                  <div className="relative aspect-[4/5] overflow-hidden bg-[#EDEBE4]">
                     {line.merchandise.image && <Image src={line.merchandise.image.url} alt={line.merchandise.image.altText || line.merchandise.product.title} fill sizes="100px" className="object-cover" />}
                   </div>
                   <div className="min-w-0">
-                    <a href={`/products/${line.merchandise.product.handle}`} className="font-bold">{line.merchandise.product.title}</a>
-                    {line.merchandise.title !== "Default Title" && <p className="mt-1 text-sm text-[#66665F]">{line.merchandise.title}</p>}
+                    <a href={`/products/${line.merchandise.product.handle}`} className="font-serif text-lg outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">{line.merchandise.product.title}</a>
+                    {line.merchandise.title !== "Default Title" && <p className="mt-1 text-sm text-black/55">{line.merchandise.title}</p>}
                     <p className="mt-2 text-sm">{formatPrice(line.cost.totalAmount.amount, line.cost.totalAmount.currencyCode)}</p>
                     <div className="mt-3 flex flex-wrap items-center gap-3">
                       <form action={changeCartQuantity} className="flex items-center gap-2">
                         <input type="hidden" name="lineId" value={line.id} />
                         <label htmlFor={`quantity-${line.id}`} className="text-xs font-semibold">Qty</label>
-                        <input id={`quantity-${line.id}`} name="quantity" type="number" min="1" max="99" defaultValue={line.quantity} className="w-16 rounded border border-black/15 bg-white px-2 py-1.5 text-sm" />
-                        <button className="text-xs font-bold underline">Update</button>
+                        <input id={`quantity-${line.id}`} name="quantity" type="number" min="1" max="99" defaultValue={line.quantity} className="w-16 border border-[#E4E1D9] bg-white px-2 py-1.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#171714]" />
+                        <button className="text-xs font-semibold underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">Update</button>
                       </form>
-                      <form action={removeFromBag}><input type="hidden" name="lineId" value={line.id} /><button className="text-xs text-[#66665F] underline">Remove</button></form>
+                      <form action={removeFromBag}><input type="hidden" name="lineId" value={line.id} /><button className="text-xs text-black/55 underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">Remove</button></form>
                     </div>
                   </div>
                   <p className="col-start-2 font-bold sm:col-start-auto">{formatPrice(line.cost.totalAmount.amount, line.cost.totalAmount.currencyCode)}</p>
@@ -85,8 +85,8 @@ async function CartContent() {
             </div>
             <div className="mt-7 ml-auto max-w-sm">
               <div className="flex justify-between text-sm"><span>Subtotal</span><span className="font-bold">{formatPrice(cart.cost.subtotalAmount.amount, cart.cost.subtotalAmount.currencyCode)}</span></div>
-              <p className="mt-2 text-xs text-[#66665F]">Shipping and taxes are calculated by Shopify at checkout.</p>
-              <a href={cart.checkoutUrl} className="mt-6 block bg-[#141414] px-6 py-4 text-center text-sm font-bold text-white transition hover:bg-[#333]">Continue to checkout ↗</a>
+              <p className="mt-2 text-xs text-black/55">Shipping and taxes are calculated by Shopify at checkout.</p>
+              <a href={cart.checkoutUrl} className="mt-6 block bg-[#171714] px-6 py-4 text-center text-[10px] font-semibold tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Continue to checkout ↗</a>
             </div>
           </>
         )}

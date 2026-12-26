@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 type Params = { after?: string | string[]; before?: string | string[] };
 
 export default function CollectionsPage({ searchParams }: { searchParams: Promise<Params> }) {
-  return <Suspense fallback={<main className="min-h-screen animate-pulse bg-[#FAFAF7]" />}><CollectionsContent searchParams={searchParams} /></Suspense>;
+  return <Suspense fallback={<main className="min-h-[60vh] animate-pulse bg-[#F8F7F3]" />}><CollectionsContent searchParams={searchParams} /></Suspense>;
 }
 
 async function CollectionsContent({ searchParams }: { searchParams: Promise<Params> }) {
@@ -32,20 +32,21 @@ async function CollectionsContent({ searchParams }: { searchParams: Promise<Para
     ? `/collections?after=${encodeURIComponent(result.pageInfo.endCursor)}` : undefined;
 
   return (
-    <main className="min-h-screen bg-[#FAFAF7] px-6 py-14 text-[#141414]">
+    <main className="bg-[#F8F7F3] px-5 py-14 text-[#171714] sm:px-8 sm:py-20">
       <div className="mx-auto max-w-[1240px]">
-        <p className="text-[10px] font-black tracking-[0.2em]">SHOP YOUR MOOD</p>
-        <h1 className="mt-3 text-4xl font-black tracking-[-0.06em] md:text-5xl">Curated for you</h1>
+        <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">SHOP YOUR MOOD</p>
+        <h1 className="mt-3 font-serif text-5xl font-normal tracking-[-0.05em] sm:text-6xl">Curated for you</h1>
         {result.error ? (
-          <p role="alert" className="mt-9 rounded-xl bg-[#E9E9E1] p-8 text-sm">Collections could not be loaded. <Link className="font-bold underline" href="/collections">Try again</Link>.</p>
+          <p role="alert" className="mt-9 border border-[#E4E1D9] bg-[#EDEBE4] p-8 text-sm">Collections could not be loaded. <Link className="font-semibold underline underline-offset-4" href="/collections">Try again</Link>.</p>
         ) : (
           <>
             <div className="mt-9 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Link href="/collections/all" className="flex min-h-52 items-end justify-between rounded-xl bg-[#D8F36A] p-5 font-bold">All finds <span>↗</span></Link>
+              <Link href="/collections/all" className="group flex min-h-64 items-end justify-between bg-[#171714] p-5 font-serif text-2xl text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">All finds <span aria-hidden="true" className="font-sans text-base">↗</span></Link>
               {result.nodes.map((collection) => (
-                <Link href={`/collections/${collection.handle}`} key={collection.id} className="relative flex min-h-52 items-end justify-between overflow-hidden rounded-xl bg-[#E9E9E1] p-5 font-bold transition hover:bg-[#D8F36A]">
-                  {collection.image && <Image src={collection.image.url} alt={collection.image.altText || ""} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="object-cover opacity-40" />}
-                  <span className="relative">{collection.title}</span><span className="relative">↗</span>
+                <Link href={`/collections/${collection.handle}`} key={collection.id} className="group relative flex min-h-64 items-end justify-between overflow-hidden bg-[#EDEBE4] p-5 outline-none focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">
+                  {collection.image && <Image src={collection.image.url} alt={collection.image.altText || ""} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />}
+                  {collection.image && <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#171714]/75 via-[#171714]/10 to-transparent" />}
+                  <span className={`relative z-10 max-w-[16ch] font-serif text-2xl leading-tight ${collection.image ? "text-white" : "text-[#171714]"}`}>{collection.title}</span><span aria-hidden="true" className="relative z-10 text-xl text-[#C8F500]">↗</span>
                 </Link>
               ))}
             </div>
