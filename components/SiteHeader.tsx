@@ -23,7 +23,7 @@ async function HeaderContent() {
     <>
       <div className="flex min-h-9 items-center justify-center gap-2 border-b border-[#E4E1D9] bg-[#EDEBE4] px-4 py-2 text-center text-[9px] font-semibold tracking-[0.2em] sm:text-[10px]">
         <span className="h-1.5 w-1.5 rounded-full bg-[#C8F500]" aria-hidden="true" />
-        GOOD FINDS. BETTER EVERYDAY.
+        WHERE EVERY FIND MATTERS.
       </div>
       <HomeHeader categories={categories} campaign={content.banners[0] || null} customerCareLinks={customerCareLinks} />
     </>

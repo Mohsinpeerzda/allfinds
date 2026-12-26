@@ -20,7 +20,7 @@ export default async function SiteFooter() {
             <span className="relative block h-[34px] w-[138px] overflow-hidden">
               <Image
                 src="/allfinds-logo.jpg"
-                alt="ALLFINDS — Good Finds. Better Everyday."
+                alt="ALLFINDS — Where Every Find Matters."
                 fill
                 sizes="138px"
                 className="object-cover"
@@ -28,7 +28,7 @@ export default async function SiteFooter() {
               />
             </span>
           </Link>
-          <p className="mt-4 max-w-sm text-sm leading-6 text-white/60">GOOD FINDS. BETTER EVERYDAY.</p>
+          <p className="mt-4 max-w-sm text-sm leading-6 text-white/60">WHERE EVERY FIND MATTERS.</p>
           <a
             href={`mailto:${supportEmail}`}
             className="mt-5 inline-block text-sm text-white/80 underline decoration-white/30 underline-offset-4 outline-none transition hover:text-[#C8F500] focus-visible:ring-2 focus-visible:ring-[#C8F500]"

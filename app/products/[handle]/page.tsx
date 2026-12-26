@@ -56,7 +56,7 @@ async function ProductContent({ params }: { params: Promise<{ handle: string }> 
             {images.length === 0 && <div className="col-span-2 flex aspect-[4/5] items-center justify-center bg-[#EDEBE4] font-serif text-2xl">ALLFINDS.</div>}
           </div>
           <div className="min-w-0 py-2">
-            <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">GOOD FINDS. BETTER EVERYDAY.</p>
+            <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">WHERE EVERY FIND MATTERS.</p>
             <h1 className="mt-4 break-words font-serif text-4xl font-normal leading-tight tracking-[-0.045em] sm:text-5xl">{product.title}</h1>
             <p className={`mt-3 text-sm font-semibold ${product.availableForSale ? "text-green-700" : "text-[#777]"}`}>{product.availableForSale ? "Available" : "Sold out"}</p>
             <p className="mt-6 whitespace-pre-line text-sm leading-7 text-black/60">{product.description || "A thoughtful find for everyday life."}</p>

@@ -8,7 +8,7 @@ import "./globals.css";
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  title: "ALLFINDS | Good finds. Better everyday.",
+  title: "ALLFINDS | Where Every Find Matters.",
   description: "Thoughtfully selected products that make everyday living more convenient, stylish and enjoyable.",
   metadataBase: siteUrl ?? undefined,
   alternates: siteUrl ? { canonical: siteUrl } : undefined,

@@ -107,7 +107,7 @@ export default function HomeHeader({
           <span className="relative block h-[30px] w-[122px] overflow-hidden sm:h-[36px] sm:w-[144px]">
             <Image
               src="/allfinds-logo.jpg"
-              alt="ALLFINDS — Good Finds. Better Everyday."
+              alt="ALLFINDS — Where Every Find Matters."
               fill
               sizes="(max-width: 639px) 122px, 144px"
               preload
@@ -115,8 +115,8 @@ export default function HomeHeader({
               style={{ objectPosition: "center 46%" }}
             />
           </span>
-          <span className="mt-0.5 text-[7px] font-medium lowercase tracking-[0.1em] text-black/55 sm:text-[8px]">
-            where every find matters
+          <span className="mt-0.5 text-[7px] font-medium uppercase tracking-[0.1em] text-black/55 sm:text-[8px]">
+            WHERE EVERY FIND MATTERS.
           </span>
         </Link>
 

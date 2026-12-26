@@ -80,7 +80,7 @@ export type ShopifyContentPage = {
   bodySummary: string;
   seo: { title: string | null; description: string | null } | null;
 };
-export type ShopifyFaqItem = { id: string; question: string; answer: string };
+export type ShopifyFaqItem = { id: string; question: string; answer: string; category: string | null };
 export type ShopifyCartLine = {
   id: string;
   quantity: number;
@@ -374,7 +374,7 @@ export const defaultHomepageContent: HomepageContent = {
     { label: "About", href: "/#about" },
   ],
   trendingCollectionHandle: null,
-  footerText: "Good finds. Better everyday.",
+  footerText: "Where every find matters.",
 };
 
 function fieldMap(fields: CmsField[] = []) {
@@ -446,7 +446,7 @@ export async function getHomepageContent(): Promise<HomepageContent> {
     const banners = referencedMetaobjects("promotional_banners").map((reference) => {
       const values = fieldMap(reference.fields);
       return {
-        title: textField(values, "title", "Good finds. Better everyday."),
+        title: textField(values, "title", "A better kind of everyday."),
         body: textField(values, "body", ""),
         label: textField(values, "button_label", "Shop now"),
         href: safeContentHref(values.get("button_url")?.value, "/collections/all"),
@@ -529,12 +529,13 @@ export async function getFaqItems(): Promise<ShopifyFaqItem[]> {
         id: item.id || item.handle || `faq-${index}`,
         question: fields.get("question")?.value?.trim() || "",
         answer: fields.get("answer")?.value?.trim() || "",
+        category: fields.get("category")?.value?.trim() || null,
         order: Number.isFinite(parsedOrder) ? parsedOrder : index,
       };
     })
     .filter((item) => item.question && item.answer)
     .sort((left, right) => left.order - right.order)
-    .map(({ id, question, answer }) => ({ id, question, answer }));
+    .map(({ id, question, answer, category }) => ({ id, question, answer, category }));
 }
 
 const cartFields = `

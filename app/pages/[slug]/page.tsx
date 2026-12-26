@@ -3,9 +3,10 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { ContactForm } from "@/components/ContactForm";
 import { CustomerPageBody } from "@/components/CustomerPageBody";
 import { FaqAccordion } from "@/components/FaqAccordion";
-import { getCustomerPageDefinition, isCustomerPageReady, supportEmail } from "@/lib/customer-pages";
+import { getCustomerPageDefinition, isCustomerPageReady, removeCustomerPageReadyMarker, supportEmail } from "@/lib/customer-pages";
 import { getCustomerPages, getFaqItems, type ShopifyFaqItem } from "@/lib/shopify";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -28,8 +29,14 @@ export async function generateMetadata({ params }: CustomerPageProps): Promise<M
   }
 
   const ready = !result.error && isCustomerPageReady(page?.body) && faqReady;
-  const title = page?.seo?.title?.trim() || page?.title || definition.title;
-  const description = page?.seo?.description?.trim() || page?.bodySummary?.trim() || `${definition.title} information from ALLFINDS.`;
+  const title = ready
+    ? removeCustomerPageReadyMarker(page?.seo?.title?.trim() || page?.title || definition.title) || definition.title
+    : definition.title;
+  const description = removeCustomerPageReadyMarker(
+    ready
+      ? page?.seo?.description?.trim() || page?.bodySummary?.trim() || `${definition.title} information from ALLFINDS.`
+      : `${definition.title} | WHERE EVERY FIND MATTERS.`,
+  ).replace(/<[^>]*>/g, " ").trim();
   const siteUrl = getSiteUrl();
 
   return {
@@ -55,65 +62,93 @@ async function CustomerPageContent({ params }: CustomerPageProps) {
   if (!definition) notFound();
 
   const result = await getCustomerPages();
-  if (result.error) {
-    return (
-      <main className="mx-auto w-full max-w-[1000px] px-5 py-16 text-[#171714] sm:px-8 sm:py-24">
-        <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">CUSTOMER CARE</p>
-        <h1 className="mt-4 font-serif text-5xl tracking-[-0.05em] sm:text-6xl">{definition.title}</h1>
-        <p role="alert" className="mt-8 border-y border-[#E4E1D9] py-6 text-sm leading-7 text-black/65">
-          This page is temporarily unavailable. Please contact <a className="underline underline-offset-4" href={`mailto:${supportEmail}`}>{supportEmail}</a> for assistance.
-        </p>
-      </main>
-    );
-  }
-
   const page = result.pages.find((item) => item.handle === slug);
   const faq = slug === "faq" ? await loadFaqItems() : { items: [], error: false };
-  const ready = isCustomerPageReady(page?.body) && (slug !== "faq" || faq.items.length > 0);
-  const title = page?.title || definition.title;
+  const pageReady = !result.error && isCustomerPageReady(page?.body);
+  const title = pageReady
+    ? removeCustomerPageReadyMarker(page?.title || definition.title) || definition.title
+    : definition.title;
   const body = page?.body || "";
-  const hasBody = Boolean(body.trim());
 
   return (
     <main className="mx-auto w-full max-w-[1000px] px-5 py-14 text-[#171714] sm:px-8 sm:py-20">
       <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">ALLFINDS / CUSTOMER CARE</p>
       <h1 className="mt-4 max-w-[18ch] font-serif text-5xl leading-[0.98] tracking-[-0.05em] sm:text-6xl">{title}</h1>
 
-      {!ready && (
-        <aside className="mt-8 border-l-2 border-[#C8F500] bg-[#EDEBE4] px-5 py-4 text-sm leading-6 text-black/70" role="note">
-          This information is being finalized and is not yet confirmed as complete. Please contact{" "}
-          <a className="font-semibold underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-[#171714]" href={`mailto:${supportEmail}`}>{supportEmail}</a>{" "}
-          if you need help.
-        </aside>
+      {result.error && (
+        <p role="alert" className="mt-8 border-y border-[#E4E1D9] py-6 text-sm leading-7 text-black/65">
+          We could not load this information just now. For assistance, contact{" "}
+          <a className="font-semibold underline underline-offset-4" href={`mailto:${supportEmail}`}>{supportEmail}</a>.
+        </p>
       )}
 
-      {hasBody ? (
+      {pageReady && body.trim() && (
         <div className="mt-10">
           <CustomerPageBody body={body} />
         </div>
-      ) : (
-        <p className="mt-8 text-sm leading-7 text-black/60">
-          Content for this page is being prepared. For assistance, email{" "}
-          <a className="underline underline-offset-4" href={`mailto:${supportEmail}`}>{supportEmail}</a>.
-        </p>
       )}
+
+      {slug === "contact" && (
+        <>
+          {!pageReady && (
+            <p className="mt-8 max-w-3xl text-sm leading-7 text-black/65">
+              At ALLFINDS, every customer matters. Whether you have a question about a product, need help with an order or simply want to know more about us, we&apos;re always happy to hear from you.
+            </p>
+          )}
+          <ContactForm />
+        </>
+      )}
+
+      {slug === "track-order" && !pageReady && <TrackingGuidance />}
 
       {slug === "faq" && (
         <section aria-label="Frequently asked questions" className="mt-12">
           {faq.error ? (
-            <p role="alert" className="border-y border-[#E4E1D9] py-6 text-sm text-black/60">FAQ content is temporarily unavailable.</p>
+            <p role="alert" className="border-y border-[#E4E1D9] py-6 text-sm leading-7 text-black/65">
+              We could not load the FAQ list just now. For help, email{" "}
+              <a className="font-semibold underline underline-offset-4" href={`mailto:${supportEmail}`}>{supportEmail}</a>.
+            </p>
           ) : faq.items.length > 0 ? (
             <FaqAccordion items={faq.items} />
           ) : (
-            <p className="border-y border-[#E4E1D9] py-6 text-sm text-black/60">FAQs have not been published yet.</p>
+            <p className="border-y border-[#E4E1D9] py-6 text-sm leading-7 text-black/65">
+              For an answer to a question about your order or a product, contact{" "}
+              <a className="font-semibold underline underline-offset-4" href={`mailto:${supportEmail}`}>{supportEmail}</a>.
+            </p>
           )}
         </section>
+      )}
+
+      {!result.error && !pageReady && slug !== "contact" && slug !== "track-order" && slug !== "faq" && (
+        <p className="mt-8 border-y border-[#E4E1D9] py-6 text-sm leading-7 text-black/65">
+          For assistance with {definition.label.toLowerCase()}, contact{" "}
+          <a className="font-semibold underline underline-offset-4" href={`mailto:${supportEmail}`}>{supportEmail}</a>.
+        </p>
       )}
 
       <Link href="/collections" className="mt-12 inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
         CONTINUE DISCOVERING <span aria-hidden="true">↗</span>
       </Link>
     </main>
+  );
+}
+
+function TrackingGuidance() {
+  return (
+    <section aria-labelledby="tracking-guidance-heading" className="mt-10 border-y border-[#E4E1D9] py-8">
+      <p className="text-[9px] font-semibold tracking-[0.2em] text-black/50">ORDER UPDATES</p>
+      <h2 id="tracking-guidance-heading" className="mt-3 font-serif text-3xl tracking-[-0.035em]">
+        Keep an eye on your inbox.
+      </h2>
+      <ol className="mt-5 max-w-3xl list-decimal space-y-3 pl-5 text-sm leading-7 text-black/65">
+        <li>Find your order confirmation email for your order details.</li>
+        <li>When dispatch and tracking details are available, they are shared by the fulfilment partner.</li>
+        <li>If you need help or your update has not arrived, email us with your order number and checkout email address.</li>
+      </ol>
+      <a className="mt-6 inline-flex font-semibold underline underline-offset-4 focus-visible:outline-2" href={`mailto:${supportEmail}`}>
+        Contact {supportEmail}
+      </a>
+    </section>
   );
 }
 
