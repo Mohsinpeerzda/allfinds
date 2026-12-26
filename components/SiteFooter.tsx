@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import Image from "next/image";
 import Link from "next/link";
 import { customerPages, supportEmail } from "@/lib/customer-pages";
 import { getHomepageContent } from "@/lib/shopify";
@@ -14,10 +15,18 @@ export default async function SiteFooter() {
         <div>
           <Link
             href="/"
-            aria-label="ALLFINDS home"
-            className="text-3xl font-semibold tracking-[-0.085em] outline-none focus-visible:ring-2 focus-visible:ring-[#C8F500]"
+            className="inline-flex bg-white p-1 outline-none focus-visible:ring-2 focus-visible:ring-[#C8F500]"
           >
-            ALLFINDS<span className="text-[#C8F500]">.</span>
+            <span className="relative block h-[34px] w-[138px] overflow-hidden">
+              <Image
+                src="/allfinds-logo.jpg"
+                alt="ALLFINDS — Good Finds. Better Everyday."
+                fill
+                sizes="138px"
+                className="object-cover"
+                style={{ objectPosition: "center 46%" }}
+              />
+            </span>
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-6 text-white/60">GOOD FINDS. BETTER EVERYDAY.</p>
           <a

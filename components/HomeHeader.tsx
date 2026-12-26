@@ -101,11 +101,23 @@ export default function HomeHeader({
       <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
         <Link
           href="/"
-          aria-label="ALLFINDS home"
           onClick={closeAll}
-          className="shrink-0 text-[1.45rem] font-semibold tracking-[-0.085em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714] sm:text-[1.65rem]"
+          className="flex shrink-0 flex-col items-start outline-none focus-visible:ring-2 focus-visible:ring-[#171714]"
         >
-          ALLFINDS<span className="text-[#C8F500]">.</span>
+          <span className="relative block h-[30px] w-[122px] overflow-hidden sm:h-[36px] sm:w-[144px]">
+            <Image
+              src="/allfinds-logo.jpg"
+              alt="ALLFINDS — Good Finds. Better Everyday."
+              fill
+              sizes="(max-width: 639px) 122px, 144px"
+              preload
+              className="mix-blend-multiply object-cover"
+              style={{ objectPosition: "center 46%" }}
+            />
+          </span>
+          <span className="mt-0.5 text-[7px] font-medium lowercase tracking-[0.1em] text-black/55 sm:text-[8px]">
+            where every find matters
+          </span>
         </Link>
 
         <nav aria-label="Primary navigation" className="hidden h-full items-center gap-5 md:flex lg:gap-8">

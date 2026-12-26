@@ -145,11 +145,6 @@ async function HomeContent() {
     <main className="bg-[#F8F7F3] text-[#171714]">
       <section className="mx-auto grid max-w-[1440px] items-center gap-8 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12 lg:px-12 lg:py-10">
         <div className="flex min-w-0 flex-col justify-center py-6 lg:py-12">
-          <p className="mb-6 flex items-center gap-3 text-[9px] font-semibold tracking-[0.22em] text-black/55 sm:mb-8">
-            <span className="h-px w-8 bg-[#C8F500]" aria-hidden="true" />
-            {content.heroEyebrow}
-          </p>
-
           <h1 className="max-w-[11ch] whitespace-pre-line text-balance break-normal font-serif text-[clamp(3.4rem,6.4vw,6.75rem)] font-normal leading-[0.94] tracking-[-0.055em]">
             {content.heroTitle}
           </h1>
@@ -163,7 +158,7 @@ async function HomeContent() {
               href={content.heroButtonHref}
               className="inline-flex min-h-14 w-full items-center justify-between gap-12 bg-[#171714] px-6 text-[10px] font-semibold tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-4 sm:w-auto"
             >
-              <span>{content.heroButtonLabel}</span>
+              <span>EXPLORE THE COLLECTION</span>
               <span aria-hidden="true" className="text-base">↗</span>
             </Link>
           </div>
@@ -177,24 +172,11 @@ async function HomeContent() {
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1024px) 90vw, 58vw"
               preload
-              className="hero-image-reveal object-cover"
+              className="object-cover"
             />
           ) : (
-            <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,#ffffff_0%,#edebe4_44%,#e4e1d9_100%)]" aria-hidden="true">
-              <div className="absolute left-[12%] top-[15%] h-[68%] aspect-square rounded-full border border-black/10" />
-              <div className="absolute left-[24%] top-[26%] h-[46%] aspect-square rounded-full border-[18px] border-[#C8F500]/70 sm:border-[26px]" />
-              <div className="absolute right-[10%] top-[12%] font-serif text-[clamp(5rem,15vw,12rem)] font-semibold leading-none tracking-[-0.12em] text-black/5">AF.</div>
-            </div>
+            <div className="absolute inset-0 bg-[#E8E5DC]" aria-hidden="true" />
           )}
-          {content.heroImage && <div className="absolute inset-0 bg-gradient-to-t from-[#171714]/60 via-transparent to-transparent" aria-hidden="true" />}
-          <div className={`absolute inset-x-0 bottom-0 z-10 flex items-end justify-between gap-4 p-6 sm:p-8 lg:p-10 ${content.heroImage ? "text-white" : "text-[#171714]"}`}>
-            <p className="max-w-[18rem] font-serif text-[clamp(1.5rem,3vw,2.5rem)] leading-[0.98] tracking-[-0.035em]">
-              {content.heroCardTitle.split("\n").map((line, index) => (
-                <span key={`${line}-${index}`} className="block">{line}</span>
-              ))}
-            </p>
-            <span className="text-4xl font-semibold tracking-[-0.1em] text-[#C8F500] sm:text-5xl">AF.</span>
-          </div>
         </div>
       </section>
 
@@ -291,8 +273,11 @@ async function HomeContent() {
       {content.promises.length > 0 && (
         <section id="about" className="border-y border-[#E4E1D9] bg-[#EDEBE4]">
           <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
-            <p className="font-serif text-3xl tracking-[-0.035em] sm:text-4xl">Good things, well considered.</p>
-            <div className="mt-7 grid gap-6 md:grid-cols-3 md:gap-8">
+            <h2 className="max-w-[18ch] font-serif text-3xl tracking-[-0.035em] sm:text-4xl">Not everything great is hard to find.</h2>
+            <p className="mt-4 max-w-3xl text-sm leading-7 text-black/65">
+              At ALLFINDS, we believe the best discoveries are the ones that make everyday life better. From clever essentials to lifestyle favourites, we bring together products worth discovering, choosing and enjoying.
+            </p>
+            <div className="mt-8 grid gap-6 md:grid-cols-3 md:gap-8">
               {content.promises.map((promise, index) => (
                 <article key={`${promise.title}-${index}`} className="border-t border-[#171714]/15 pt-5">
                   <span aria-hidden="true" className="text-xl text-black/50">{promise.icon}</span>
