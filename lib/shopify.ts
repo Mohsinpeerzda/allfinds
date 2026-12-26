@@ -386,7 +386,7 @@ export async function getHomepageContent(): Promise<HomepageContent> {
   "use cache";
   cacheLife("minutes");
   const fallback = defaultHomepageContent;
-  const metaobjectReference = `... on Metaobject { id handle type fields { key value type reference { __typename ... on MediaImage { image { url altText width height } } ... on Collection { id title handle } } }`;
+  const metaobjectReference = `... on Metaobject { id handle type fields { key value type reference { __typename ... on MediaImage { image { url altText width height } } ... on Collection { id title handle } } } }`;
   const referenceQuery = `__typename ... on MediaImage { image { url altText width height } } ... on Collection { id title handle } ${metaobjectReference}`;
   try {
     const data = await shopifyFetch<{ metaobjects: { nodes: CmsMetaobject[] } }>(
