@@ -2,7 +2,6 @@
 
 import { useActionState } from "react";
 import { sendContactMessage, type ContactFormState } from "@/app/actions/contact";
-import { supportEmail } from "@/lib/customer-pages";
 
 const initialState: ContactFormState = { status: "idle", message: "" };
 const fieldClassName =
@@ -17,7 +16,7 @@ const categories = [
   "Other",
 ];
 
-export function ContactForm() {
+export function ContactForm({ supportEmail }: { supportEmail: string }) {
   const [state, formAction, pending] = useActionState(sendContactMessage, initialState);
 
   return (

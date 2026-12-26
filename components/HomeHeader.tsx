@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { BagDrawer } from "@/components/BagDrawer";
 import { SearchOverlay } from "@/components/SearchOverlay";
 import { useAccessibleDialog } from "@/components/useAccessibleDialog";
-import type { HomepageCategory, HomepagePromo } from "@/lib/shopify";
+import type { HomepageCategory, HomepageLink, HomepagePromo, ShopifySiteSettings } from "@/lib/shopify";
 
 type HeaderLink = { label: string; href: string };
 type HeaderPanel = "shop" | "mobile" | "search" | "bag" | null;
@@ -14,11 +14,15 @@ type HeaderPanel = "shop" | "mobile" | "search" | "bag" | null;
 export default function HomeHeader({
   categories,
   campaign,
+  navigation,
   customerCareLinks,
+  siteSettings,
 }: {
   categories: HomepageCategory[];
   campaign: HomepagePromo | null;
+  navigation: HomepageLink[];
   customerCareLinks: HeaderLink[];
+  siteSettings: ShopifySiteSettings;
 }) {
   const [activePanel, setActivePanel] = useState<HeaderPanel>(null);
   const [mobileShopOpen, setMobileShopOpen] = useState(false);
@@ -28,7 +32,7 @@ export default function HomeHeader({
   const mobileInitialFocusRef = useRef<HTMLButtonElement>(null);
 
   useAccessibleDialog(
-    activePanel === "mobile",
+    activePanel === "mobile" && siteSettings.headerNavigationVisible,
     mobileDialogRef,
     mobileInitialFocusRef,
     () => setActivePanel(null),
@@ -83,18 +87,20 @@ export default function HomeHeader({
     };
   }, [activePanel]);
 
+  useEffect(() => {
+    if (siteSettings.headerNavigationVisible) return;
+    const timeout = window.setTimeout(() => {
+      setActivePanel((panel) => panel === "shop" || panel === "mobile" ? null : panel);
+    }, 0);
+    return () => window.clearTimeout(timeout);
+  }, [siteSettings.headerNavigationVisible]);
+
   const closeAll = () => setActivePanel(null);
   const featuredCategory = categories.find((category) => category.image) || null;
   const featureImage = campaign?.image || featuredCategory?.image || null;
   const featureTitle = campaign?.title || featuredCategory?.name || "";
-  const featureHref = campaign?.href || (featuredCategory ? `/collections/${featuredCategory.collectionHandle}` : "/collections");
+  const featureHref = campaign?.href || featuredCategory?.href || "/collections";
   const featureLabel = campaign?.label || (featuredCategory ? "Explore category" : "");
-  const menuLinks: HeaderLink[] = [
-    { label: "New Arrivals", href: "/new-arrivals" },
-    { label: "Trending", href: "/trending" },
-    { label: "The Edit", href: "/the-edit" },
-    { label: "About", href: "/pages/about" },
-  ];
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#E4E1D9] bg-[#F8F7F3]/95">
@@ -104,23 +110,34 @@ export default function HomeHeader({
           onClick={closeAll}
           className="flex shrink-0 flex-col items-start outline-none focus-visible:ring-2 focus-visible:ring-[#171714]"
         >
-          <span className="relative block h-[30px] w-[122px] overflow-hidden sm:h-[36px] sm:w-[144px]">
-            <Image
-              src="/allfinds-logo.jpg"
-              alt="ALLFINDS — Where Every Find Matters."
-              fill
-              sizes="(max-width: 639px) 122px, 144px"
-              preload
-              className="mix-blend-multiply object-cover"
-              style={{ objectPosition: "center 46%" }}
-            />
-          </span>
+          {siteSettings.logo ? (
+            <>
+              <span className="relative block h-[30px] overflow-hidden sm:hidden" style={{ width: `${siteSettings.mobileLogoWidth}px` }}>
+                <Image src={siteSettings.logo.url} alt={siteSettings.logo.altText || "ALLFINDS — WHERE EVERY FIND MATTERS."} fill sizes="150px" preload className="object-contain" />
+              </span>
+              <span className="relative hidden h-[36px] overflow-hidden sm:block" style={{ width: `${siteSettings.desktopLogoWidth}px` }}>
+                <Image src={siteSettings.logo.url} alt="" aria-hidden="true" fill sizes="200px" preload className="object-contain" />
+              </span>
+            </>
+          ) : (
+            <span className="relative block h-[30px] w-[122px] overflow-hidden sm:h-[36px] sm:w-[144px]">
+              <Image
+                src="/allfinds-logo.jpg"
+                alt="ALLFINDS — WHERE EVERY FIND MATTERS."
+                fill
+                sizes="(max-width: 639px) 122px, 144px"
+                preload
+                className="mix-blend-multiply object-cover"
+                style={{ objectPosition: "center 46%" }}
+              />
+            </span>
+          )}
           <span className="mt-0.5 text-[7px] font-medium uppercase tracking-[0.1em] text-black/55 sm:text-[8px]">
-            WHERE EVERY FIND MATTERS.
+            {siteSettings.footerTagline}
           </span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden h-full items-center gap-5 md:flex lg:gap-8">
+        <nav aria-label="Primary navigation" className={`${siteSettings.headerNavigationVisible ? "hidden md:flex" : "hidden"} h-full items-center gap-5 lg:gap-8`}>
           <button
             type="button"
             ref={shopButtonRef}
@@ -131,11 +148,13 @@ export default function HomeHeader({
           >
             Shop <span aria-hidden="true" className={`text-[10px] transition-transform ${activePanel === "shop" ? "rotate-180" : ""}`}>⌄</span>
           </button>
-          {menuLinks.map((item) => (
+          {navigation.map((item) => (
             <Link
               href={item.href}
               key={item.href}
               onClick={closeAll}
+              target={item.openInNewTab ? "_blank" : undefined}
+              rel={item.openInNewTab ? "noreferrer" : undefined}
               className="py-2 text-[9px] font-semibold uppercase tracking-[0.15em] outline-none transition-colors hover:text-black/55 focus-visible:ring-2 focus-visible:ring-[#171714] lg:text-[10px]"
             >
               {item.label}
@@ -172,28 +191,30 @@ export default function HomeHeader({
             </svg>
           </button>
 
-          <button
-            type="button"
-            aria-label={activePanel === "mobile" ? "Close navigation menu" : "Open navigation menu"}
-            aria-expanded={activePanel === "mobile"}
-            aria-controls="mobile-navigation"
-            onClick={() => setActivePanel((panel) => panel === "mobile" ? null : "mobile")}
-            className="grid h-10 w-10 place-items-center rounded-full outline-none transition-colors hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2 md:hidden"
-          >
-            <span aria-hidden="true" className="flex w-5 flex-col gap-1.5">
-              <span className={`h-px w-full bg-[#171714] transition ${activePanel === "mobile" ? "translate-y-[4px] rotate-45" : ""}`} />
-              <span className={`h-px w-full bg-[#171714] transition ${activePanel === "mobile" ? "-translate-y-[4px] -rotate-45" : ""}`} />
-            </span>
-          </button>
+          {siteSettings.headerNavigationVisible && (
+            <button
+              type="button"
+              aria-label={activePanel === "mobile" ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={activePanel === "mobile"}
+              aria-controls="mobile-navigation"
+              onClick={() => setActivePanel((panel) => panel === "mobile" ? null : "mobile")}
+              className="grid h-10 w-10 place-items-center rounded-full outline-none transition-colors hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2 md:hidden"
+            >
+              <span aria-hidden="true" className="flex w-5 flex-col gap-1.5">
+                <span className={`h-px w-full bg-[#171714] transition ${activePanel === "mobile" ? "translate-y-[4px] rotate-45" : ""}`} />
+                <span className={`h-px w-full bg-[#171714] transition ${activePanel === "mobile" ? "-translate-y-[4px] -rotate-45" : ""}`} />
+              </span>
+            </button>
+          )}
         </div>
       </div>
 
       <div
         id="shop-mega-menu"
         ref={shopPanelRef}
-        hidden={activePanel !== "shop"}
-        inert={activePanel !== "shop"}
-        aria-hidden={activePanel !== "shop"}
+        hidden={activePanel !== "shop" || !siteSettings.headerNavigationVisible}
+        inert={activePanel !== "shop" || !siteSettings.headerNavigationVisible}
+        aria-hidden={activePanel !== "shop" || !siteSettings.headerNavigationVisible}
         className="absolute inset-x-0 top-full z-20 border-b border-[#E4E1D9] bg-[#F8F7F3] shadow-xl"
       >
         <div className="mx-auto grid max-w-[1440px] gap-8 px-5 py-8 sm:px-8 md:grid-cols-[1fr_1.15fr] lg:gap-14 lg:px-12 lg:py-10">
@@ -204,7 +225,7 @@ export default function HomeHeader({
                 {categories.map((category) => (
                   <li key={`${category.collectionHandle}-${category.name}`}>
                     <Link
-                      href={`/collections/${category.collectionHandle}`}
+                      href={category.href}
                       onClick={closeAll}
                       className="group flex items-center gap-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-[#171714]"
                     >
@@ -239,100 +260,110 @@ export default function HomeHeader({
                 )}
               </div>
               <div className="relative min-h-40 bg-[#E4E1D9]">
-                {featureImage && <Image src={featureImage.url} alt={campaign?.image ? campaign.image.altText || featureTitle : featuredCategory?.image?.altText || featureTitle} fill sizes="(max-width: 767px) 100vw, 35vw" className="object-cover" />}
+                {featureImage && (
+                  <Image
+                    src={featureImage.url}
+                    alt={campaign?.image ? campaign.image.altText || featureTitle : featuredCategory?.image?.altText || featureTitle}
+                    fill
+                    sizes="(max-width: 767px) 100vw, 35vw"
+                    className="object-cover"
+                  />
+                )}
               </div>
             </article>
           )}
         </div>
       </div>
 
-      <div
-        id="mobile-navigation"
-        hidden={activePanel !== "mobile"}
-        inert={activePanel !== "mobile"}
-        aria-hidden={activePanel !== "mobile"}
-        className="fixed inset-0 z-[60] bg-[#F8F7F3] md:hidden"
-      >
-        <button
-          type="button"
-          tabIndex={-1}
-          aria-hidden="true"
-          onClick={closeAll}
-          className="absolute inset-0 h-full w-full cursor-default"
-        />
-        <nav
-          ref={mobileDialogRef}
-          role="dialog"
-          aria-modal={activePanel === "mobile" || undefined}
-          aria-labelledby="mobile-navigation-title"
-          tabIndex={-1}
-          className="relative flex h-full flex-col overflow-y-auto bg-[#F8F7F3] px-6 pb-6 pt-5 text-[#171714] sm:mx-auto sm:max-w-lg sm:px-8"
+      {siteSettings.headerNavigationVisible && (
+        <div
+          id="mobile-navigation"
+          hidden={activePanel !== "mobile"}
+          inert={activePanel !== "mobile"}
+          aria-hidden={activePanel !== "mobile"}
+          className="fixed inset-0 z-[60] bg-[#F8F7F3] md:hidden"
         >
-          <div className="flex items-center justify-between border-b border-[#E4E1D9] pb-5">
-            <div>
-              <p className="text-[9px] font-semibold tracking-[0.2em] text-black/45">ALLFINDS / DISCOVER</p>
-              <h2 id="mobile-navigation-title" className="sr-only">Mobile navigation</h2>
-            </div>
-            <button type="button" onClick={closeAll} aria-label="Close navigation menu" className="grid h-10 w-10 place-items-center text-2xl outline-none hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714]">
-              <span aria-hidden="true">×</span>
-            </button>
-          </div>
-
-          <div className="divide-y divide-[#E4E1D9]">
-            <div>
-              <button
-                ref={mobileInitialFocusRef}
-                type="button"
-                aria-expanded={mobileShopOpen}
-                aria-controls="mobile-shop-links"
-                onClick={() => setMobileShopOpen((open) => !open)}
-                className="flex w-full items-center justify-between py-4 text-left font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#171714]"
-              >
-                Shop <span aria-hidden="true" className={`text-base transition-transform ${mobileShopOpen ? "rotate-180" : ""}`}>⌄</span>
-              </button>
-              <div id="mobile-shop-links" hidden={!mobileShopOpen} inert={!mobileShopOpen} className="pb-4 pl-4">
-                <ul className="space-y-3 border-l border-[#E4E1D9] pl-4">
-                  {categories.map((category) => (
-                    <li key={`${category.collectionHandle}-${category.name}`}>
-                      <Link href={`/collections/${category.collectionHandle}`} onClick={closeAll} className="block py-1 text-sm outline-none focus-visible:underline focus-visible:underline-offset-4">
-                        {category.name}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-                <Link href="/collections/all" onClick={closeAll} className="mt-4 inline-block text-[9px] font-semibold uppercase tracking-[0.14em] underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
-                  View all products
-                </Link>
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={closeAll}
+            className="absolute inset-0 h-full w-full cursor-default"
+          />
+          <nav
+            ref={mobileDialogRef}
+            role="dialog"
+            aria-modal={activePanel === "mobile" || undefined}
+            aria-labelledby="mobile-navigation-title"
+            tabIndex={-1}
+            className="relative flex h-full flex-col overflow-y-auto bg-[#F8F7F3] px-6 pb-6 pt-5 text-[#171714] sm:mx-auto sm:max-w-lg sm:px-8"
+          >
+            <div className="flex items-center justify-between border-b border-[#E4E1D9] pb-5">
+              <div>
+                <p className="text-[9px] font-semibold tracking-[0.2em] text-black/45">ALLFINDS / DISCOVER</p>
+                <h2 id="mobile-navigation-title" className="sr-only">Mobile navigation</h2>
               </div>
+              <button type="button" onClick={closeAll} aria-label="Close navigation menu" className="grid h-10 w-10 place-items-center text-2xl outline-none hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714]">
+                <span aria-hidden="true">×</span>
+              </button>
             </div>
-            {menuLinks.map((item) => (
-              <Link href={item.href} key={item.href} onClick={closeAll} className="flex items-center justify-between py-4 font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
-                {item.label} <span aria-hidden="true" className="font-sans text-lg text-black/40">↗</span>
-              </Link>
-            ))}
-            <button type="button" onClick={() => setActivePanel("search")} className="flex w-full items-center justify-between py-4 text-left font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
-              Search <span aria-hidden="true" className="font-sans text-lg text-black/40">⌕</span>
-            </button>
-          </div>
 
-          <div className="mt-7 border-t border-[#E4E1D9] pt-5">
-            <h3 className="text-[9px] font-semibold uppercase tracking-[0.18em] text-black/45">Customer care</h3>
-            <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
-              {customerCareLinks.map((item) => (
-                <li key={item.href}>
-                  <Link href={item.href} onClick={closeAll} className="text-xs text-black/70 underline decoration-black/20 underline-offset-4 outline-none hover:text-black focus-visible:ring-2 focus-visible:ring-[#171714]">
-                    {item.label}
+            <div className="divide-y divide-[#E4E1D9]">
+              <div>
+                <button
+                  ref={mobileInitialFocusRef}
+                  type="button"
+                  aria-expanded={mobileShopOpen}
+                  aria-controls="mobile-shop-links"
+                  onClick={() => setMobileShopOpen((open) => !open)}
+                  className="flex w-full items-center justify-between py-4 text-left font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#171714]"
+                >
+                  Shop <span aria-hidden="true" className={`text-base transition-transform ${mobileShopOpen ? "rotate-180" : ""}`}>⌄</span>
+                </button>
+                <div id="mobile-shop-links" hidden={!mobileShopOpen} inert={!mobileShopOpen} className="pb-4 pl-4">
+                  <ul className="space-y-3 border-l border-[#E4E1D9] pl-4">
+                    {categories.map((category) => (
+                      <li key={`${category.collectionHandle}-${category.name}`}>
+                        <Link href={category.href} onClick={closeAll} className="block py-1 text-sm outline-none focus-visible:underline focus-visible:underline-offset-4">
+                          {category.name}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href="/collections/all" onClick={closeAll} className="mt-4 inline-block text-[9px] font-semibold uppercase tracking-[0.14em] underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
+                    View all products
                   </Link>
-                </li>
+                </div>
+              </div>
+              {navigation.map((item) => (
+                <Link href={item.href} key={item.href} onClick={closeAll} target={item.openInNewTab ? "_blank" : undefined} rel={item.openInNewTab ? "noreferrer" : undefined} className="flex items-center justify-between py-4 font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
+                  {item.label} <span aria-hidden="true" className="font-sans text-lg text-black/40">↗</span>
+                </Link>
               ))}
-            </ul>
-          </div>
+              <button type="button" onClick={() => setActivePanel("search")} className="flex w-full items-center justify-between py-4 text-left font-serif text-2xl outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
+                Search <span aria-hidden="true" className="font-sans text-lg text-black/40">⌕</span>
+              </button>
+            </div>
 
-          <Link href="/pages/contact" onClick={closeAll} className="mt-auto border-t border-[#E4E1D9] pt-5 text-[9px] font-semibold uppercase tracking-[0.15em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
-            Need a hand? Contact ALLFINDS <span aria-hidden="true">↗</span>
-          </Link>
-        </nav>
-      </div>
+            <div className="mt-7 border-t border-[#E4E1D9] pt-5">
+              <h3 className="text-[9px] font-semibold uppercase tracking-[0.18em] text-black/45">Customer care</h3>
+              <ul className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
+                {customerCareLinks.map((item) => (
+                  <li key={item.href}>
+                    <Link href={item.href} onClick={closeAll} className="text-xs text-black/70 underline decoration-black/20 underline-offset-4 outline-none hover:text-black focus-visible:ring-2 focus-visible:ring-[#171714]">
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <Link href="/pages/contact" onClick={closeAll} className="mt-auto border-t border-[#E4E1D9] pt-5 text-[9px] font-semibold uppercase tracking-[0.15em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
+              Need a hand? Contact ALLFINDS <span aria-hidden="true">↗</span>
+            </Link>
+          </nav>
+        </div>
+      )}
 
       <SearchOverlay open={activePanel === "search"} onClose={closeAll} />
       <BagDrawer open={activePanel === "bag"} onClose={closeAll} />

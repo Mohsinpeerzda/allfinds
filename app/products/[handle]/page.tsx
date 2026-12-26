@@ -13,14 +13,15 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
   if (!product) return { title: "Find not found | ALLFINDS", robots: { index: false, follow: true } };
 
   const siteUrl = getSiteUrl();
-  const description = product.description || `Explore ${product.title}, a thoughtful everyday find from ALLFINDS.`;
+  const title = product.seo?.title?.trim() || product.title;
+  const description = product.seo?.description?.trim() || product.description || `Explore ${product.title}, a thoughtful everyday find from ALLFINDS.`;
   const canonicalPath = `/products/${product.handle}`;
   return {
-    title: `${product.title} | ALLFINDS`,
+    title: `${title} | ALLFINDS`,
     description: description.slice(0, 160),
     alternates: siteUrl ? { canonical: new URL(canonicalPath, siteUrl).toString() } : undefined,
     openGraph: {
-      title: `${product.title} | ALLFINDS`,
+      title: `${title} | ALLFINDS`,
       description: description.slice(0, 160),
       ...(product.featuredImage ? { images: [{ url: product.featuredImage.url, alt: product.featuredImage.altText || product.title }] } : {}),
     },

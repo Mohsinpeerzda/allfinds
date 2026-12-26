@@ -12,8 +12,8 @@ const siteUrl = getSiteUrl();
 export async function generateMetadata(): Promise<Metadata> {
   const homepage = await getHomepageContent();
   return {
-    title: "Trending | ALLFINDS",
-    description: "Explore the products selected for the ALLFINDS Trending edit.",
+    title: `${homepage.trendingTitle || "Trending"} | ALLFINDS`,
+    description: homepage.trendingDescription || "Explore the products selected for the ALLFINDS Trending edit.",
     robots: { index: Boolean(homepage.trendingCollectionHandle), follow: true },
     alternates: siteUrl ? { canonical: new URL("/trending", siteUrl).toString() } : undefined,
   };
@@ -40,11 +40,12 @@ async function TrendingContent({ searchParams }: { searchParams: Promise<Params>
   return (
     <main className="bg-[#F8F7F3] px-5 py-14 text-[#171714] sm:px-8 sm:py-20">
       <div className="mx-auto max-w-[1240px]">
-        <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">SHOPIFY-CURATED SELECTION</p>
-        <h1 className="mt-3 font-serif text-5xl font-normal tracking-[-0.05em] sm:text-6xl">{result?.collection?.title || "Trending"}</h1>
+        {homepage.trendingEyebrow && <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">{homepage.trendingEyebrow}</p>}
+        <h1 className="mt-3 font-serif text-5xl font-normal tracking-[-0.05em] sm:text-6xl">{homepage.trendingTitle || result?.collection?.title || "Trending"}</h1>
+        {homepage.trendingDescription && <p className="mt-4 max-w-2xl text-sm leading-7 text-black/60">{homepage.trendingDescription}</p>}
         {!handle ? (
           <p className="mt-8 border border-[#E4E1D9] bg-[#EDEBE4] p-8 text-sm leading-6 text-black/65">
-            The Trending collection has not been selected in Shopify yet. Explore <Link href="/collections" className="font-semibold underline underline-offset-4">all collections</Link> in the meantime.
+            Our curated selection is being refreshed. Explore <Link href="/collections" className="font-semibold underline underline-offset-4">all collections</Link> in the meantime.
           </p>
         ) : result?.products.error ? (
           <p role="alert" className="mt-8 border border-[#E4E1D9] bg-[#EDEBE4] p-8 text-sm">
@@ -56,7 +57,7 @@ async function TrendingContent({ searchParams }: { searchParams: Promise<Params>
           </p>
         ) : (
           <>
-            {result.collection.description && <p className="mt-4 max-w-2xl text-sm leading-7 text-black/60">{result.collection.description}</p>}
+            {!homepage.trendingDescription && result.collection.description && <p className="mt-4 max-w-2xl text-sm leading-7 text-black/60">{result.collection.description}</p>}
             <div className="mt-9"><ProductGrid products={result.products.nodes} /></div>
             {!result.products.error && (
               <PaginationControls

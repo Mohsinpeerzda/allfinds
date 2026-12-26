@@ -1,6 +1,6 @@
 "use server";
 
-import { supportEmail } from "@/lib/customer-pages";
+import { getSiteSettings } from "@/lib/shopify";
 
 const enquiryCategories = [
   "Order enquiry",
@@ -62,12 +62,14 @@ export async function sendContactMessage(
   }
 
   if (getText(formData, "website")) {
+    const supportEmail = (await getSiteSettings()).supportEmail;
     return {
       status: "error",
       message: `We could not send your message. Please email ${supportEmail} instead.`,
     };
   }
 
+  const supportEmail = (await getSiteSettings()).supportEmail;
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from = process.env.CONTACT_FROM_EMAIL?.trim();
   const to = process.env.CONTACT_TO_EMAIL?.trim() || supportEmail;

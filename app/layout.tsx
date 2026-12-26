@@ -2,17 +2,21 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
+import { getSiteSettings } from "@/lib/shopify";
 import { getSiteUrl } from "@/lib/site-url";
 import "./globals.css";
 
 const siteUrl = getSiteUrl();
 
-export const metadata: Metadata = {
-  title: "ALLFINDS | Where Every Find Matters.",
-  description: "Thoughtfully selected products that make everyday living more convenient, stylish and enjoyable.",
-  metadataBase: siteUrl ?? undefined,
-  alternates: siteUrl ? { canonical: siteUrl } : undefined,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getSiteSettings();
+  return {
+    title: settings.metadataTitle,
+    description: settings.metadataDescription,
+    metadataBase: siteUrl ?? undefined,
+    alternates: siteUrl ? { canonical: siteUrl } : undefined,
+  };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

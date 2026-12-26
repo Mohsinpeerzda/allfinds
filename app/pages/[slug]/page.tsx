@@ -6,8 +6,8 @@ import { Suspense } from "react";
 import { ContactForm } from "@/components/ContactForm";
 import { CustomerPageBody } from "@/components/CustomerPageBody";
 import { FaqAccordion } from "@/components/FaqAccordion";
-import { getCustomerPageDefinition, isCustomerPageReady, removeCustomerPageReadyMarker, supportEmail } from "@/lib/customer-pages";
-import { getCustomerPages, getFaqItems, type ShopifyFaqItem } from "@/lib/shopify";
+import { getCustomerPageDefinition, isCustomerPageReady, removeCustomerPageReadyMarker } from "@/lib/customer-pages";
+import { getCustomerPages, getFaqItems, getSiteSettings, type ShopifyFaqItem } from "@/lib/shopify";
 import { getSiteUrl } from "@/lib/site-url";
 
 type CustomerPageProps = { params: Promise<{ slug: string }> };
@@ -61,7 +61,8 @@ async function CustomerPageContent({ params }: CustomerPageProps) {
   const definition = getCustomerPageDefinition(slug);
   if (!definition) notFound();
 
-  const result = await getCustomerPages();
+  const [result, siteSettings] = await Promise.all([getCustomerPages(), getSiteSettings()]);
+  const supportEmail = siteSettings.supportEmail;
   const page = result.pages.find((item) => item.handle === slug);
   const faq = slug === "faq" ? await loadFaqItems() : { items: [], error: false };
   const pageReady = !result.error && isCustomerPageReady(page?.body);
@@ -95,11 +96,11 @@ async function CustomerPageContent({ params }: CustomerPageProps) {
               At ALLFINDS, every customer matters. Whether you have a question about a product, need help with an order or simply want to know more about us, we&apos;re always happy to hear from you.
             </p>
           )}
-          <ContactForm />
+          <ContactForm supportEmail={supportEmail} />
         </>
       )}
 
-      {slug === "track-order" && !pageReady && <TrackingGuidance />}
+      {slug === "track-order" && !pageReady && <TrackingGuidance supportEmail={supportEmail} />}
 
       {slug === "faq" && (
         <section aria-label="Frequently asked questions" className="mt-12">
@@ -133,7 +134,7 @@ async function CustomerPageContent({ params }: CustomerPageProps) {
   );
 }
 
-function TrackingGuidance() {
+function TrackingGuidance({ supportEmail }: { supportEmail: string }) {
   return (
     <section aria-labelledby="tracking-guidance-heading" className="mt-10 border-y border-[#E4E1D9] py-8">
       <p className="text-[9px] font-semibold tracking-[0.2em] text-black/50">ORDER UPDATES</p>

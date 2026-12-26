@@ -5,8 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { FaqAccordion } from "@/components/FaqAccordion";
 import { ProductGrid } from "@/components/ProductCard";
-import { defaultHomepageContent, getCollectionProductsPage, getFaqItems, getHomepageContent, type ShopifyFaqItem } from "@/lib/shopify";
-import { supportEmail } from "@/lib/customer-pages";
+import { defaultHomepageContent, getCollectionProductsPage, getFaqItems, getHomepageContent, getProductsPage, type HomepageContent, type ShopifyFaqItem } from "@/lib/shopify";
 
 function ProductGridFallback() {
   return (
@@ -24,25 +23,18 @@ function ProductGridFallback() {
   );
 }
 
-async function TrendingProducts({ collectionHandle }: { collectionHandle: string | null }) {
+async function TrendingProducts({ content }: { content: HomepageContent }) {
   await connection();
-  if (!collectionHandle) {
-    return (
-      <div className="border border-[#E4E1D9] bg-[#EDEBE4] p-8 sm:p-10">
-        <h3 className="font-serif text-xl">A considered selection is on its way.</h3>
-        <p className="mt-2 text-sm text-black/60">The Trending collection has not been selected in Shopify yet.</p>
-      </div>
-    );
-  }
+  const collectionHandle = content.trendingCollectionHandle;
+  if (!collectionHandle) return null;
 
-  const result = await getCollectionProductsPage(collectionHandle);
+  const result = await getCollectionProductsPage(collectionHandle, undefined, undefined, content.trendingProductsLimit);
   const unavailable = result.products.error;
   const products = result.products.nodes;
   if (!result.collection && !unavailable) {
     return (
       <div role="alert" className="border border-[#E4E1D9] bg-[#EDEBE4] p-8 sm:p-10">
-        <h3 className="font-serif text-xl">The selected Trending collection is unavailable.</h3>
-        <p className="mt-2 text-sm text-black/60">Please review the collection reference in the homepage Shopify content.</p>
+        <h3 className="font-serif text-xl">This edit is being refreshed.</h3>
       </div>
     );
   }
@@ -51,12 +43,13 @@ async function TrendingProducts({ collectionHandle }: { collectionHandle: string
     <>
       <div className="flex flex-wrap items-end justify-between gap-5 border-b border-[#E4E1D9] pb-5">
         <div>
-          <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">SHOPIFY-CURATED SELECTION</p>
-          <h2 className="mt-3 font-serif text-4xl font-normal tracking-[-0.045em] sm:text-5xl">{result.collection?.title || "Trending finds"}</h2>
+          {content.trendingEyebrow && <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">{content.trendingEyebrow}</p>}
+          <h2 className="mt-3 font-serif text-4xl font-normal tracking-[-0.045em] sm:text-5xl">{content.trendingTitle || result.collection?.title}</h2>
+          {content.trendingDescription && <p className="mt-3 max-w-2xl text-sm leading-7 text-black/60">{content.trendingDescription}</p>}
         </div>
-        {!unavailable && products.length > 0 && (
-          <Link href="/trending" className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
-            VIEW THE SELECTION <span aria-hidden="true">↗</span>
+        {!unavailable && content.trendingViewAllLabel && (
+          <Link href={content.trendingViewAllHref} className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
+            {content.trendingViewAllLabel} <span aria-hidden="true">↗</span>
           </Link>
         )}
       </div>
@@ -64,13 +57,10 @@ async function TrendingProducts({ collectionHandle }: { collectionHandle: string
       {unavailable ? (
         <div role="alert" className="mt-8 border border-[#E4E1D9] bg-[#F8F7F3] p-6 sm:p-8">
           <h3 className="font-serif text-xl">This selection is temporarily unavailable.</h3>
-          <p className="mt-2 text-sm text-black/60">Please try again shortly.</p>
         </div>
       ) : products.length === 0 ? (
         <div className="mt-8 border border-[#E4E1D9] bg-[#F8F7F3] p-8 sm:p-10">
-          <h3 className="font-serif text-xl">No products are in this selection right now.</h3>
-          <p className="mt-2 text-sm text-black/60">Explore all finds to see the full collection.</p>
-          <Link href="/collections/all" className="mt-5 inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">EXPLORE ALL FINDS <span aria-hidden="true">↗</span></Link>
+          <h3 className="font-serif text-xl">This selection is being refreshed.</h3>
         </div>
       ) : (
         <div className="mt-8">
@@ -81,7 +71,36 @@ async function TrendingProducts({ collectionHandle }: { collectionHandle: string
   );
 }
 
-async function FaqPreview() {
+async function NewArrivalsPreview({ content }: { content: HomepageContent }) {
+  await connection();
+  const result = await getProductsPage({ first: content.newArrivalsProductsLimit, sortKey: "CREATED_AT", reverse: true });
+
+  return (
+    <section aria-labelledby="new-arrivals-heading" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+      <div className="flex flex-wrap items-end justify-between gap-5 border-b border-[#E4E1D9] pb-5">
+        <div>
+          {content.newArrivalsEyebrow && <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">{content.newArrivalsEyebrow}</p>}
+          <h2 id="new-arrivals-heading" className="mt-3 font-serif text-4xl font-normal tracking-[-0.045em] sm:text-5xl">{content.newArrivalsTitle}</h2>
+          {content.newArrivalsDescription && <p className="mt-3 max-w-2xl text-sm leading-7 text-black/60">{content.newArrivalsDescription}</p>}
+        </div>
+        {content.newArrivalsViewAllLabel && (
+          <Link href={content.newArrivalsViewAllHref} className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
+            {content.newArrivalsViewAllLabel} <span aria-hidden="true">↗</span>
+          </Link>
+        )}
+      </div>
+      {result.error ? (
+        <p role="alert" className="mt-8 border border-[#E4E1D9] bg-[#EDEBE4] p-6 text-sm">New arrivals could not be loaded right now.</p>
+      ) : result.nodes.length > 0 ? (
+        <div className="mt-8"><ProductGrid products={result.nodes} /></div>
+      ) : (
+        <p className="mt-8 text-sm text-black/60">There are no new finds to show right now.</p>
+      )}
+    </section>
+  );
+}
+
+async function FaqPreview({ content }: { content: HomepageContent }) {
   let items: ShopifyFaqItem[];
   try {
     items = await getFaqItems();
@@ -89,7 +108,7 @@ async function FaqPreview() {
     console.error("Homepage FAQ content unavailable.", error);
     return (
       <section aria-labelledby="faq-heading" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
-        <h2 id="faq-heading" className="font-serif text-4xl tracking-[-0.045em] sm:text-5xl">Frequently asked questions</h2>
+        <h2 id="faq-heading" className="font-serif text-4xl tracking-[-0.045em] sm:text-5xl">{content.faqTitle}</h2>
         <p role="alert" className="mt-6 text-sm text-black/60">FAQ content is temporarily unavailable.</p>
       </section>
     );
@@ -100,11 +119,11 @@ async function FaqPreview() {
     <section aria-labelledby="faq-heading" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">A LITTLE MORE TO KNOW</p>
-          <h2 id="faq-heading" className="mt-3 font-serif text-4xl tracking-[-0.045em] sm:text-5xl">Frequently asked questions</h2>
+          {content.faqEyebrow && <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">{content.faqEyebrow}</p>}
+          <h2 id="faq-heading" className="mt-3 font-serif text-4xl tracking-[-0.045em] sm:text-5xl">{content.faqTitle}</h2>
         </div>
-        <Link href="/pages/faq" className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
-          VISIT THE HELP CENTRE <span aria-hidden="true">↗</span>
+        <Link href={content.faqViewAllHref} className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
+          {content.faqViewAllLabel} <span aria-hidden="true">↗</span>
         </Link>
       </div>
       <div className="mt-8">
@@ -143,93 +162,119 @@ async function HomeContent() {
   }
   return (
     <main className="bg-[#F8F7F3] text-[#171714]">
-      <section className="mx-auto grid max-w-[1440px] items-center gap-8 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12 lg:px-12 lg:py-10">
-        <div className="flex min-w-0 flex-col justify-center py-6 lg:py-12">
-          <h1 className="max-w-[11ch] whitespace-pre-line text-balance break-normal font-serif text-[clamp(3.4rem,6.4vw,6.75rem)] font-normal leading-[0.94] tracking-[-0.055em]">
-            {content.heroTitle}
-          </h1>
+      {content.heroVisible && (
+        <section className="mx-auto grid max-w-[1440px] items-center gap-8 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12 lg:px-12 lg:py-10">
+          <div className="flex min-w-0 flex-col justify-center py-6 lg:py-12">
+            {content.heroEyebrow && <p className="mb-5 text-[9px] font-semibold tracking-[0.22em] text-black/50">{content.heroEyebrow}</p>}
+            <h1 className="max-w-[11ch] whitespace-pre-line text-balance break-normal font-serif text-[clamp(3.4rem,6.4vw,6.75rem)] font-normal leading-[0.94] tracking-[-0.055em]">
+              {content.heroTitle}
+            </h1>
 
-          <p className="mt-6 max-w-[32rem] text-[14px] leading-7 text-black/65 sm:mt-8 sm:text-base sm:leading-8">
-            {content.heroDescription}
-          </p>
+            {content.heroDescription && (
+              <p className="mt-6 max-w-[32rem] text-[14px] leading-7 text-black/65 sm:mt-8 sm:text-base sm:leading-8">
+                {content.heroDescription}
+              </p>
+            )}
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <Link
-              href={content.heroButtonHref}
-              className="inline-flex min-h-14 w-full items-center justify-between gap-12 bg-[#171714] px-6 text-[10px] font-semibold tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-4 sm:w-auto"
-            >
-              <span>EXPLORE THE COLLECTION</span>
-              <span aria-hidden="true" className="text-base">↗</span>
-            </Link>
+            {content.heroButtonLabel && (
+              <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+                <Link
+                  href={content.heroButtonHref}
+                  className="inline-flex min-h-14 w-full items-center justify-between gap-12 bg-[#171714] px-6 text-[10px] font-semibold tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-4 sm:w-auto"
+                >
+                  <span>{content.heroButtonLabel}</span>
+                  <span aria-hidden="true" className="text-base">↗</span>
+                </Link>
+              </div>
+            )}
           </div>
-        </div>
 
-        <div className="relative isolate aspect-[4/3] overflow-hidden bg-[#EDEBE4] sm:aspect-[5/4] lg:aspect-auto lg:min-h-[600px] xl:min-h-[660px]">
-          {content.heroImage ? (
-            <Image
-              src={content.heroImage.url}
-              alt={content.heroImage.altText || "ALLFINDS featured collection"}
-              fill
-              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 90vw, 58vw"
-              preload
-              className="object-cover"
-            />
-          ) : (
-            <div className="absolute inset-0 bg-[#E8E5DC]" aria-hidden="true" />
-          )}
-        </div>
-      </section>
+          <div className="relative isolate aspect-[4/3] overflow-hidden bg-[#EDEBE4] sm:aspect-[5/4] lg:aspect-auto lg:min-h-[600px] xl:min-h-[660px]">
+            {content.heroImage ? (
+              <Image
+                src={content.heroImage.url}
+                alt={content.heroImage.altText || "ALLFINDS featured collection"}
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 90vw, 58vw"
+                preload
+                className="object-cover"
+              />
+            ) : (
+              <div className="absolute inset-0 bg-[#E8E5DC]" aria-hidden="true" />
+            )}
+            {(content.heroCardTitle || content.heroCardImage) && (
+              <div className="absolute bottom-4 left-4 flex max-w-[min(22rem,calc(100%-2rem))] items-center gap-4 bg-[#F8F7F3]/95 p-3 sm:bottom-6 sm:left-6 sm:p-4">
+                {content.heroCardImage && (
+                  <span className="relative h-14 w-14 shrink-0 overflow-hidden bg-[#EDEBE4] sm:h-16 sm:w-16">
+                    <Image src={content.heroCardImage.url} alt={content.heroCardImage.altText || ""} fill sizes="64px" className="object-cover" />
+                  </span>
+                )}
+                {content.heroCardTitle && <p className="whitespace-pre-line font-serif text-lg leading-tight sm:text-xl">{content.heroCardTitle}</p>}
+              </div>
+            )}
+          </div>
+        </section>
+      )}
 
+      {content.categoriesVisible && (
       <section id="categories" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
-            <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">A FEW PLACES TO START</p>
-            <h2 className="mt-3 font-serif text-4xl font-normal tracking-[-0.045em] sm:text-5xl">Find your kind of good.</h2>
+            {content.categoriesEyebrow && <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">{content.categoriesEyebrow}</p>}
+            <h2 className="mt-3 font-serif text-4xl font-normal tracking-[-0.045em] sm:text-5xl">{content.categoriesTitle}</h2>
           </div>
-          <Link href="/collections" className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
-            EXPLORE ALL <span aria-hidden="true">↗</span>
-          </Link>
+          {content.categoriesViewAllLabel && (
+            <Link href={content.categoriesViewAllHref} className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
+              {content.categoriesViewAllLabel} <span aria-hidden="true">↗</span>
+            </Link>
+          )}
         </div>
 
         <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-          {content.categories.map((category) => (
+          {content.categories.map((category) => {
+            const image = category.image;
+            if (!image) return null;
+            return (
             <Link
-              href={`/collections/${category.collectionHandle}`}
+              href={category.href}
               key={`${category.number}-${category.name}`}
               className="group relative flex aspect-[4/5] items-end overflow-hidden bg-[#EDEBE4] outline-none focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-4 sm:min-h-[300px] lg:min-h-[360px]"
             >
-              {category.image ? (
-                <Image
-                  src={category.image.url}
-                  alt=""
-                  fill
-                  sizes="(max-width: 1279px) 50vw, 25vw"
-                  className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
-                />
-              ) : (
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,#ffffff_0%,#edebe4_52%,#e4e1d9_100%)]" aria-hidden="true">
-                  <span className="absolute left-[18%] top-[22%] h-[56%] aspect-square rounded-full border border-black/10" />
-                  <span className="absolute left-[31%] top-[34%] h-[32%] aspect-square rounded-full border-[12px] border-[#C8F500]/60 sm:border-[18px]" />
-                </div>
-              )}
-              {category.image && <div className="absolute inset-0 bg-gradient-to-t from-[#171714]/80 via-[#171714]/5 to-[#171714]/10" aria-hidden="true" />}
-              <span className={`absolute left-4 top-4 z-10 text-[9px] font-semibold tracking-[0.16em] sm:left-6 sm:top-6 ${category.image ? "text-white/80" : "text-black/55"}`}>{category.number}</span>
-              <div className={`relative z-10 flex w-full items-end justify-between gap-3 p-4 sm:p-6 ${category.image ? "text-white" : "text-[#171714]"}`}>
+              <Image
+                src={image.url}
+                alt=""
+                fill
+                sizes="(max-width: 1279px) 50vw, 25vw"
+                className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#171714]/80 via-[#171714]/5 to-[#171714]/10" aria-hidden="true" />
+              <span className="absolute left-4 top-4 z-10 text-[9px] font-semibold tracking-[0.16em] text-white/80 sm:left-6 sm:top-6">{category.number}</span>
+              <div className="relative z-10 flex w-full items-end justify-between gap-3 p-4 text-white sm:p-6">
                 <h3 className="max-w-[14ch] font-serif text-base leading-tight sm:text-xl">{category.name}</h3>
                 <span aria-hidden="true" className="text-xl transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1">↗</span>
               </div>
             </Link>
-          ))}
+          );
+          })}
         </div>
       </section>
+      )}
 
+      {content.trendingVisible && (
       <section id="trending" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
         <Suspense fallback={<ProductGridFallback />}>
-          <TrendingProducts collectionHandle={content.trendingCollectionHandle} />
+          <TrendingProducts content={content} />
         </Suspense>
       </section>
+      )}
 
-      {content.banners.length > 0 && (
+      {content.newArrivalsVisible && (
+        <Suspense fallback={<ProductGridFallback />}>
+          <NewArrivalsPreview content={content} />
+        </Suspense>
+      )}
+
+      {content.promotionsVisible && content.banners.length > 0 && (
         <section aria-label="Shopify promotions" className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 sm:py-12 lg:px-12 lg:py-16">
           <div className="space-y-5">
             {content.banners.map((banner, index) => {
@@ -270,54 +315,47 @@ async function HomeContent() {
         </section>
       )}
 
-      {content.promises.length > 0 && (
+      {content.brandStoryVisible && (
         <section id="about" className="border-y border-[#E4E1D9] bg-[#EDEBE4]">
-          <div className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-14 lg:px-12">
-            <h2 className="max-w-[18ch] font-serif text-3xl tracking-[-0.035em] sm:text-4xl">Not everything great is hard to find.</h2>
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-black/65">
-              At ALLFINDS, we believe the best discoveries are the ones that make everyday life better. From clever essentials to lifestyle favourites, we bring together products worth discovering, choosing and enjoying.
-            </p>
-            <div className="mt-8 grid gap-6 md:grid-cols-3 md:gap-8">
-              {content.promises.map((promise, index) => (
-                <article key={`${promise.title}-${index}`} className="border-t border-[#171714]/15 pt-5">
-                  <span aria-hidden="true" className="text-xl text-black/50">{promise.icon}</span>
-                  <h2 className="mt-4 text-[15px] font-semibold tracking-[-0.02em]">{promise.title}</h2>
-                  <p className="mt-2 max-w-sm text-sm leading-6 text-black/60">{promise.description}</p>
-                </article>
-              ))}
+          <div className={`mx-auto grid max-w-[1440px] ${content.brandStoryImage ? "md:grid-cols-[1.05fr_0.95fr]" : ""}`}>
+            <div className="px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+              <h2 className="mt-3 max-w-[18ch] font-serif text-4xl tracking-[-0.045em] sm:text-5xl">{content.brandStoryHeading}</h2>
+              <p className="mt-5 max-w-3xl text-sm leading-7 text-black/65">{content.brandStoryDescription}</p>
+              {content.brandStoryButtonLabel && (
+                <Link href={content.brandStoryButtonHref} className="mt-7 inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
+                  {content.brandStoryButtonLabel} <span aria-hidden="true">↗</span>
+                </Link>
+              )}
             </div>
+            {content.brandStoryImage && (
+              <div className="relative min-h-[280px] bg-[#E4E1D9] md:min-h-full">
+                <Image src={content.brandStoryImage.url} alt={content.brandStoryImage.altText || content.brandStoryHeading} fill sizes="(max-width: 767px) 100vw, 50vw" className="object-cover" />
+              </div>
+            )}
           </div>
         </section>
       )}
 
-      <section aria-labelledby="assurance-heading" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
-        <div className="max-w-2xl">
-          <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">HERE WHEN YOU NEED US</p>
-          <h2 id="assurance-heading" className="mt-3 font-serif text-4xl tracking-[-0.045em] sm:text-5xl">Good service, clearly explained.</h2>
-        </div>
-        <div className="mt-8 grid gap-0 border-y border-[#E4E1D9] sm:grid-cols-2 lg:grid-cols-4">
-          <article className="border-b border-[#E4E1D9] py-6 sm:border-r sm:pr-6 lg:border-b-0">
-            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em]">Shopify checkout</h3>
-            <p className="mt-3 text-sm leading-6 text-black/60">Checkout is completed through Shopify. Shipping charges and taxes are shown for your order at checkout.</p>
-          </article>
-          <article className="border-b border-[#E4E1D9] py-6 sm:pl-6 lg:border-b-0 lg:border-r lg:pr-6">
-            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em]">Order updates</h3>
-            <p className="mt-3 text-sm leading-6 text-black/60">Dispatch and tracking details are shared by the fulfilment partner when available.</p>
-          </article>
-          <article className="border-b border-[#E4E1D9] py-6 sm:border-r sm:pr-6 lg:border-b-0 lg:pl-6">
-            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em]">Returns & refunds</h3>
-            <p className="mt-3 text-sm leading-6 text-black/60">Read the returns and refunds page for the latest information before placing an order.</p>
-            <Link href="/pages/returns-refunds" className="mt-3 inline-flex text-xs font-semibold underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">Read return information</Link>
-          </article>
-          <article className="py-6 sm:pl-6">
-            <h3 className="text-[10px] font-semibold uppercase tracking-[0.16em]">Personal support</h3>
-            <p className="mt-3 text-sm leading-6 text-black/60">Need help with an order or a question?</p>
-            <a href={`mailto:${supportEmail}`} className="mt-3 inline-flex text-xs font-semibold underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">{supportEmail}</a>
-          </article>
-        </div>
-      </section>
+      {content.promisesVisible && content.promises.length > 0 && (
+        <section className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+          <div className="max-w-2xl">
+            {content.promisesEyebrow && <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">{content.promisesEyebrow}</p>}
+            {content.promisesTitle && <h2 className="mt-3 font-serif text-4xl tracking-[-0.045em] sm:text-5xl">{content.promisesTitle}</h2>}
+            {content.promisesDescription && <p className="mt-4 text-sm leading-7 text-black/65">{content.promisesDescription}</p>}
+          </div>
+          <div className="mt-8 grid gap-6 md:grid-cols-3 md:gap-8">
+            {content.promises.map((promise, index) => (
+              <article key={`${promise.title}-${index}`} className="border-t border-[#171714]/15 pt-5">
+                {promise.icon && <span aria-hidden="true" className="text-xl text-black/50">{promise.icon}</span>}
+                <h3 className="mt-4 text-[15px] font-semibold tracking-[-0.02em]">{promise.title}</h3>
+                <p className="mt-2 max-w-sm text-sm leading-6 text-black/60">{promise.description}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
 
-      <Suspense fallback={null}><FaqPreview /></Suspense>
+      {content.faqPreviewVisible && <Suspense fallback={null}><FaqPreview content={content} /></Suspense>}
     </main>
   );
 }

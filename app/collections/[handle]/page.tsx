@@ -54,12 +54,12 @@ export async function generateMetadata({ params }: { params: Promise<{ handle: s
   const { handle } = await params;
   const collection = handle === "all" ? null : await getCollectionByHandle(handle);
   const title = handle === "all" ? "All finds" : collection?.title ?? handle;
-  const description = handle === "all"
+  const description = collection?.seo?.description?.trim() || (handle === "all"
     ? "Explore every good find in the ALLFINDS edit."
-    : collection?.description || `Explore ${title}, thoughtfully picked by ALLFINDS.`;
+    : collection?.description || `Explore ${title}, thoughtfully picked by ALLFINDS.`);
   const siteUrl = getSiteUrl();
   return {
-    title: `${title} | ALLFINDS`,
+    title: `${collection?.seo?.title?.trim() || title} | ALLFINDS`,
     description: description.slice(0, 160),
     alternates: siteUrl ? { canonical: new URL(`/collections/${handle}`, siteUrl).toString() } : undefined,
   };
