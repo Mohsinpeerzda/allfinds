@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { ShopifyProduct } from "@/lib/shopify";
 
 export function formatPrice(amount: string, currency: string) {
-  return new Intl.NumberFormat("en-IN", {
+  return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
     maximumFractionDigits: 2,
@@ -10,21 +10,30 @@ export function formatPrice(amount: string, currency: string) {
 }
 
 export function ProductCard({ product }: { product: ShopifyProduct }) {
+  const price = Number(product.priceRange.minVariantPrice.amount);
+  const compareAtPrice = Number(product.compareAtPriceRange.minVariantPrice.amount);
+  const onSale = Number.isFinite(price) && Number.isFinite(compareAtPrice) && compareAtPrice > price;
+
   return (
     <article className="group min-w-0">
-      <a href={`/products/${product.handle}`} className="block">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-[#E9E9E1]">
+      <a href={`/products/${product.handle}`} className="block outline-none focus-visible:ring-2 focus-visible:ring-[#080808] focus-visible:ring-offset-4">
+        <div className="relative aspect-[4/5] overflow-hidden bg-[#EFEEE9]">
           {product.featuredImage ? (
-            <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} fill sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" />
+            <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} fill sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-cover transition duration-700 ease-out group-hover:scale-[1.035]" />
           ) : (
-            <div className="flex h-full items-center justify-center text-sm text-[#777]">ALLFINDS</div>
+            <div className="flex h-full items-center justify-center bg-[radial-gradient(circle_at_50%_36%,#ffffff_0%,#efeee9_58%,#e5e2da_100%)] text-xs font-semibold tracking-[0.22em] text-black/45">ALLFINDS</div>
           )}
-          {!product.availableForSale && <span className="absolute left-3 top-3 bg-white px-3 py-1 text-[10px] font-bold uppercase">Sold out</span>}
+          {(!product.availableForSale || onSale) && (
+            <span className="absolute left-3 top-3 bg-[#FAF9F6] px-3 py-2 text-[9px] font-bold uppercase tracking-[0.15em]">
+              {!product.availableForSale ? "Sold out" : "Sale"}
+            </span>
+          )}
+          <span aria-hidden="true" className="absolute bottom-3 right-3 grid h-10 w-10 translate-y-2 place-items-center bg-[#FAF9F6] text-lg opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">↗</span>
         </div>
-        <h2 className="mt-4 line-clamp-2 text-sm font-bold">{product.title}</h2>
-        <p className="mt-2 flex gap-2 text-sm text-[#66665F]">
+        <h2 className="mt-4 line-clamp-2 text-[13px] font-semibold leading-5 transition group-hover:underline group-hover:underline-offset-4">{product.title}</h2>
+        <p className="mt-2 flex flex-wrap gap-x-2 text-sm">
           <span>{formatPrice(product.priceRange.minVariantPrice.amount, product.priceRange.minVariantPrice.currencyCode)}</span>
-          {Number(product.compareAtPriceRange.minVariantPrice.amount) > Number(product.priceRange.minVariantPrice.amount) && <del>{formatPrice(product.compareAtPriceRange.minVariantPrice.amount, product.compareAtPriceRange.minVariantPrice.currencyCode)}</del>}
+          {onSale && <del className="text-black/45">{formatPrice(product.compareAtPriceRange.minVariantPrice.amount, product.compareAtPriceRange.minVariantPrice.currencyCode)}</del>}
         </p>
       </a>
     </article>

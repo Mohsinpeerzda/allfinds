@@ -65,22 +65,22 @@ export default function HomeHeader({ navigation }: { navigation: HomepageLink[] 
   }, [menuOpen]);
 
   return (
-    <header className="relative z-40 border-b border-black/10 bg-white">
+    <header className="sticky top-0 z-40 border-b border-black/10 bg-[#FAF9F6]/95">
       <div className="mx-auto flex h-20 max-w-[1240px] items-center justify-between px-5 sm:px-6">
         <Link
           href="/"
           aria-label="ALLFINDS home"
-          className="text-[1.7rem] font-black tracking-[-0.07em] outline-none transition focus-visible:ring-2 focus-visible:ring-[#080808] focus-visible:ring-offset-4"
+          className="text-[1.55rem] font-black tracking-[-0.075em] outline-none transition focus-visible:ring-2 focus-visible:ring-[#080808] focus-visible:ring-offset-4 sm:text-[1.7rem]"
         >
           ALLFINDS<span className="text-[#C8F500]">.</span>
         </Link>
 
-        <nav aria-label="Primary navigation" className="hidden items-center gap-8 md:flex">
+        <nav aria-label="Primary navigation" className="hidden items-center gap-6 md:flex lg:gap-9">
           {navigation.map((item) => (
             <Link
               href={item.href}
               key={`${item.label}-${item.href}`}
-              className="relative py-2 text-[13px] font-bold outline-none transition after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-[#080808] after:transition-[width] hover:after:w-full focus-visible:ring-2 focus-visible:ring-[#080808] focus-visible:ring-offset-4"
+              className="relative py-2 text-[12px] font-semibold tracking-[0.04em] outline-none transition after:absolute after:bottom-0 after:left-0 after:h-px after:w-0 after:bg-[#080808] after:transition-[width] hover:after:w-full focus-visible:ring-2 focus-visible:ring-[#080808] focus-visible:ring-offset-4 lg:text-[13px]"
             >
               {item.label}
             </Link>
@@ -143,7 +143,7 @@ export default function HomeHeader({ navigation }: { navigation: HomepageLink[] 
           }}
           className="absolute inset-0 bg-[#080808]/35"
         />
-        <nav id="mobile-navigation" aria-label="Mobile navigation" className="relative ml-auto flex h-full w-[min(88vw,360px)] flex-col bg-[#080808] px-6 py-8 text-white">
+        <nav id="mobile-navigation" aria-label="Mobile navigation" className="relative ml-auto flex h-full w-[min(88vw,360px)] flex-col overflow-y-auto bg-[#080808] px-6 py-8 text-white">
           <p className="text-[10px] font-black tracking-[0.18em] text-[#C8F500]">EXPLORE ALLFINDS</p>
           <div className="mt-6 flex flex-col">
             {navigation.map((item, index) => (
