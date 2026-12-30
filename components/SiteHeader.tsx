@@ -26,7 +26,7 @@ async function HeaderContent() {
     <>
       {announcement && (
         <div
-          className="flex min-h-9 items-center justify-center gap-2 border-b border-[#E4E1D9] px-4 py-2 text-center text-[9px] font-semibold tracking-[0.2em] sm:text-[10px]"
+          className="flex min-h-9 items-center justify-center gap-2 border-b border-[#E4E1D9] px-4 py-2 text-center text-xs font-semibold tracking-[0.05em]"
           style={{ backgroundColor: siteSettings.announcementBackgroundColor, color: siteSettings.announcementTextColor }}
         >
           <span className="h-1.5 w-1.5 rounded-full bg-[#C8F500]" aria-hidden="true" />

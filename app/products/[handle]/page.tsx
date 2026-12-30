@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { VariantPurchaseForm } from "@/components/VariantPurchaseForm";
 import { getProductByHandle } from "@/lib/shopify";
 import { getSiteUrl } from "@/lib/site-url";
-import Image from "next/image";
+import { ProductGallery } from "@/components/ProductGallery";
+import { formatPrice } from "@/components/ProductCard";
 
 export async function generateMetadata({ params }: { params: Promise<{ handle: string }> }) {
   const { handle } = await params;
@@ -45,26 +46,18 @@ async function ProductContent({ params }: { params: Promise<{ handle: string }> 
 
   return (
     <main className="bg-[#F8F7F3] px-5 py-10 text-[#171714] sm:px-8 md:py-16">
-      <div className="mx-auto max-w-[1100px]">
+      <div className="mx-auto max-w-[1240px]">
         <Link href="/collections/all" className="text-xs font-semibold text-black/55 outline-none hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">← Back to finds</Link>
-        <div className="mt-8 grid min-w-0 gap-10 md:grid-cols-2 md:gap-14">
-          <div className="grid min-w-0 grid-cols-2 gap-3">
-            {images.map((image, index) => (
-              <div key={`${image.url}-${index}`} className={`relative aspect-[4/5] overflow-hidden bg-[#EDEBE4] ${index === 0 && images.length > 1 ? "col-span-2" : ""}`}>
-                <Image src={image.url} alt={image.altText || product.title} fill sizes="(max-width: 768px) 100vw, 50vw" className="object-cover" />
-              </div>
-            ))}
-            {images.length === 0 && <div className="col-span-2 flex aspect-[4/5] items-center justify-center bg-[#EDEBE4] font-serif text-2xl">ALLFINDS.</div>}
-          </div>
-          <div className="min-w-0 py-2">
-            <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">WHERE EVERY FIND MATTERS.</p>
+        <div className="mt-6 grid min-w-0 items-start gap-8 md:grid-cols-2 lg:gap-16">
+          <ProductGallery key={product.id} images={images} title={product.title} />
+          <div className="min-w-0 rounded-3xl border border-[#E4E1D9] bg-white p-5 sm:p-8 lg:p-10">
+            <p className="text-[11px] font-semibold tracking-wider text-black/60">WHERE EVERY FIND MATTERS.</p>
             <h1 className="mt-4 break-words font-serif text-4xl font-normal leading-tight tracking-[-0.045em] sm:text-5xl">{product.title}</h1>
-            <p className={`mt-3 text-sm font-semibold ${product.availableForSale ? "text-green-700" : "text-[#777]"}`}>{product.availableForSale ? "Available" : "Sold out"}</p>
-            <p className="mt-6 whitespace-pre-line text-sm leading-7 text-black/60">{product.description || "A thoughtful find for everyday life."}</p>
 
             {availableVariants.length > 0 ? (
               <VariantPurchaseForm variants={variants} />
-            ) : <p className="mt-8 border border-[#E4E1D9] bg-[#EDEBE4] p-4 text-sm font-semibold">This find is currently sold out.</p>}
+            ) : <><p className="mt-5 text-2xl font-bold">{formatPrice(product.priceRange.minVariantPrice.amount, product.priceRange.minVariantPrice.currencyCode)}</p><p className="mt-5 rounded-xl bg-[#EDEBE4] p-4 text-sm font-semibold">This find is currently sold out.</p></>}
+            {product.description && <div className="mt-8 border-t border-[#E4E1D9] pt-6"><h2 className="text-lg font-semibold">Product details</h2><p className="mt-3 whitespace-pre-line break-words text-sm leading-7 text-black/70">{product.description}</p></div>}
           </div>
         </div>
       </div>

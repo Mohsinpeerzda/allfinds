@@ -47,7 +47,7 @@ export default async function SiteFooter() {
         <div>
           <Link
             href="/"
-            className="inline-flex bg-white p-1 outline-none focus-visible:ring-2 focus-visible:ring-[#C8F500]"
+            className="inline-flex rounded-lg bg-white px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-[#C8F500]"
           >
             <span className="relative block h-[34px] overflow-hidden" style={{ width: `${settings.desktopLogoWidth}px` }}>
               <Image
@@ -63,7 +63,7 @@ export default async function SiteFooter() {
           {settings.footerBrandDescription && (
             <p className="mt-4 max-w-sm text-sm leading-6 text-white/60">{settings.footerBrandDescription}</p>
           )}
-          <p className="mt-4 max-w-sm text-[9px] font-semibold tracking-[0.16em] text-white/55">{settings.footerTagline}</p>
+          <p className="mt-4 max-w-sm text-xs font-semibold tracking-wide text-[#C8F500]">{settings.footerTagline}</p>
           <a
             href={`mailto:${settings.supportEmail}`}
             className="mt-5 inline-block text-sm text-white/80 underline decoration-white/30 underline-offset-4 outline-none transition hover:text-[#C8F500] focus-visible:ring-2 focus-visible:ring-[#C8F500]"
@@ -78,7 +78,7 @@ export default async function SiteFooter() {
 
         {settings.footerSocialLinks.length > 0 && (
           <nav aria-label="Social media" className="sm:col-span-2 lg:col-span-4">
-            <h2 className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/45">Follow ALLFINDS</h2>
+            <h2 className="text-xs font-bold uppercase tracking-[0.1em] text-white/80">Follow ALLFINDS</h2>
             <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-3">
               {settings.footerSocialLinks.map((item) => (
                 <li key={`${item.label}-${item.href}`}>
@@ -102,7 +102,7 @@ function FooterNavigation({ label, links }: { label: string; links: HomepageLink
 
   return (
     <nav aria-label={label}>
-      <h2 className="text-[9px] font-semibold uppercase tracking-[0.2em] text-white/45">{label}</h2>
+      <h2 className="text-xs font-bold uppercase tracking-[0.1em] text-white/80">{label}</h2>
       <ul className="mt-5 space-y-3">
         {links.map((item) => (
           <li key={`${item.label}-${item.href}`}>

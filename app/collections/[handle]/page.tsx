@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -36,10 +37,16 @@ async function CollectionContent({ params, searchParams }: { params: Promise<{ h
   return (
     <main className="bg-[#F8F7F3] px-5 py-14 text-[#171714] sm:px-8 sm:py-20">
       <div className="mx-auto max-w-[1240px]">
-        <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">{all ? "THE EVERYDAY EDIT" : "CURATED FOR YOU"}</p>
-        <h1 className="mt-3 font-serif text-5xl font-normal tracking-[-0.05em] sm:text-6xl">{title}</h1>
-        {!all && collection?.description && <p className="mt-4 max-w-2xl text-sm leading-7 text-black/60">{collection.description}</p>}
-        <div className="mt-9">
+        <Link href="/collections" className="text-sm font-semibold text-black/60 hover:text-black focus-visible:ring-2 focus-visible:ring-[#171714]">← All collections</Link>
+        <div className={`mt-5 grid overflow-hidden rounded-3xl bg-[#EDEBE4] ${collection?.image ? "md:grid-cols-[1.2fr_0.8fr]" : ""}`}>
+          <div className="flex flex-col justify-center p-7 sm:p-12">
+            <h1 className="break-words font-serif text-4xl tracking-[-0.05em] sm:text-6xl">{title}</h1>
+            {!all && collection?.description && <p className="mt-4 max-w-2xl text-sm leading-7 text-black/65">{collection.description}</p>}
+          </div>
+          {collection?.image && <div className="relative min-h-56"><Image src={collection.image.url} alt={collection.image.altText || ""} fill sizes="(max-width: 767px) 100vw, 40vw" className="object-cover" /></div>}
+        </div>
+        <div className="mt-7">
+          {!result.error && <p className="mb-5 text-sm text-black/60">{result.nodes.length} {result.nodes.length === 1 ? "product" : "products"} on this page</p>}
           {result.error ? (
             <p role="alert" className="border border-[#E4E1D9] bg-[#EDEBE4] p-8 text-sm">Products could not be loaded. <Link className="font-semibold underline underline-offset-4" href={base}>Try again</Link>.</p>
           ) : <ProductGrid products={result.nodes} />}

@@ -49,7 +49,7 @@ body {
 
 .footer-link {
   color: rgb(255 255 255 / 70%);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   outline: none;
   transition: color 180ms ease;
 }
@@ -137,3 +137,5 @@ body {
   color: #171714;
   font-weight: 600;
 }
+
+::selection { background: #c8f500; color: #171714; }

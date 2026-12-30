@@ -68,8 +68,8 @@ export default function HomeHeader({
   }, [activePanel]);
 
   useEffect(() => {
-    const closeOnDesktop = window.matchMedia("(min-width: 768px)");
-    const closeOnMobile = window.matchMedia("(max-width: 767px)");
+    const closeOnDesktop = window.matchMedia("(min-width: 1024px)");
+    const closeOnMobile = window.matchMedia("(max-width: 1023px)");
 
     function handleDesktopChange(event: MediaQueryListEvent) {
       if (event.matches && activePanel === "mobile") setActivePanel(null);
@@ -103,10 +103,11 @@ export default function HomeHeader({
   const featureLabel = campaign?.label || (featuredCategory ? "Explore category" : "");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#E4E1D9] bg-[#F8F7F3]/95">
-      <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+    <header className="sticky top-0 z-50 border-b border-[#E4E1D9] bg-white/95 backdrop-blur-md">
+      <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
         <Link
           href="/"
+          aria-label="ALLFINDS home"
           onClick={closeAll}
           className="flex shrink-0 flex-col items-start outline-none focus-visible:ring-2 focus-visible:ring-[#171714]"
         >
@@ -132,19 +133,19 @@ export default function HomeHeader({
               />
             </span>
           )}
-          <span className="mt-0.5 text-[7px] font-medium uppercase tracking-[0.1em] text-black/55 sm:text-[8px]">
+          <span className="mt-0.5 hidden text-[9px] font-medium uppercase tracking-[0.08em] text-black/60 lg:block">
             {siteSettings.footerTagline}
           </span>
         </Link>
 
-        <nav aria-label="Primary navigation" className={`${siteSettings.headerNavigationVisible ? "hidden md:flex" : "hidden"} h-full items-center gap-5 lg:gap-8`}>
+        <nav aria-label="Primary navigation" className={`${siteSettings.headerNavigationVisible ? "hidden lg:flex" : "hidden"} h-full items-center gap-4 lg:gap-7`}>
           <button
             type="button"
             ref={shopButtonRef}
             aria-expanded={activePanel === "shop"}
             aria-controls="shop-mega-menu"
             onClick={() => setActivePanel((panel) => panel === "shop" ? null : "shop")}
-            className="inline-flex h-full items-center gap-2 text-[9px] font-semibold uppercase tracking-[0.15em] outline-none hover:text-black/60 focus-visible:ring-2 focus-visible:ring-[#171714] lg:text-[10px]"
+            className="inline-flex h-full items-center gap-2 text-xs font-semibold tracking-wide outline-none hover:text-black/60 focus-visible:ring-2 focus-visible:ring-[#171714] lg:text-sm"
           >
             Shop <span aria-hidden="true" className={`text-[10px] transition-transform ${activePanel === "shop" ? "rotate-180" : ""}`}>⌄</span>
           </button>
@@ -155,21 +156,21 @@ export default function HomeHeader({
               onClick={closeAll}
               target={item.openInNewTab ? "_blank" : undefined}
               rel={item.openInNewTab ? "noreferrer" : undefined}
-              className="py-2 text-[9px] font-semibold uppercase tracking-[0.15em] outline-none transition-colors hover:text-black/55 focus-visible:ring-2 focus-visible:ring-[#171714] lg:text-[10px]"
+              className="py-2 text-xs font-semibold tracking-wide outline-none transition-colors hover:text-black/55 focus-visible:ring-2 focus-visible:ring-[#171714] lg:text-sm"
             >
               {item.label}
             </Link>
           ))}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 md:ml-0">
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 lg:ml-0">
           <button
             type="button"
             aria-label="Search products"
             aria-expanded={activePanel === "search"}
             aria-controls="search-overlay"
             onClick={() => setActivePanel((panel) => panel === "search" ? null : "search")}
-            className="grid h-10 w-10 place-items-center rounded-full outline-none transition-colors hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2"
+            className="grid h-11 w-11 place-items-center rounded-full outline-none transition-colors hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-[19px] w-[19px]">
               <circle cx="10.8" cy="10.8" r="6.4" stroke="currentColor" strokeWidth="1.5" />
@@ -183,7 +184,7 @@ export default function HomeHeader({
             aria-expanded={activePanel === "bag"}
             aria-controls="shopping-bag-drawer"
             onClick={() => setActivePanel((panel) => panel === "bag" ? null : "bag")}
-            className="grid h-10 w-10 place-items-center rounded-full outline-none transition-colors hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2"
+            className="grid h-11 w-11 place-items-center rounded-full outline-none transition-colors hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-[19px] w-[19px]">
               <path d="M5.5 8.5h13l-1 12h-11l-1-12Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" />
@@ -198,7 +199,7 @@ export default function HomeHeader({
               aria-expanded={activePanel === "mobile"}
               aria-controls="mobile-navigation"
               onClick={() => setActivePanel((panel) => panel === "mobile" ? null : "mobile")}
-              className="grid h-10 w-10 place-items-center rounded-full outline-none transition-colors hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2 md:hidden"
+              className="grid h-11 w-11 place-items-center rounded-full outline-none transition-colors hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2 lg:hidden"
             >
               <span aria-hidden="true" className="flex w-5 flex-col gap-1.5">
                 <span className={`h-px w-full bg-[#171714] transition ${activePanel === "mobile" ? "translate-y-[4px] rotate-45" : ""}`} />
@@ -242,7 +243,7 @@ export default function HomeHeader({
             ) : (
               <p className="mt-4 border-y border-[#E4E1D9] py-5 text-sm text-black/55">Shop collections are being prepared.</p>
             )}
-            <Link href="/collections/all" onClick={closeAll} className="mt-5 inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold uppercase tracking-[0.15em] outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
+            <Link href="/collections/all" onClick={closeAll} className="mt-5 inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-xs font-semibold tracking-wide outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
               View all products <span aria-hidden="true">↗</span>
             </Link>
           </div>
@@ -265,7 +266,7 @@ export default function HomeHeader({
                     src={featureImage.url}
                     alt={campaign?.image ? campaign.image.altText || featureTitle : featuredCategory?.image?.altText || featureTitle}
                     fill
-                    sizes="(max-width: 767px) 100vw, 35vw"
+                    sizes="(max-width: 1023px) 100vw, 35vw"
                     className="object-cover"
                   />
                 )}
@@ -281,7 +282,7 @@ export default function HomeHeader({
           hidden={activePanel !== "mobile"}
           inert={activePanel !== "mobile"}
           aria-hidden={activePanel !== "mobile"}
-          className="fixed inset-0 z-[60] bg-[#F8F7F3] md:hidden"
+          className="fixed inset-0 z-[60] bg-[#F8F7F3] lg:hidden"
         >
           <button
             type="button"
@@ -303,7 +304,7 @@ export default function HomeHeader({
                 <p className="text-[9px] font-semibold tracking-[0.2em] text-black/45">ALLFINDS / DISCOVER</p>
                 <h2 id="mobile-navigation-title" className="sr-only">Mobile navigation</h2>
               </div>
-              <button type="button" onClick={closeAll} aria-label="Close navigation menu" className="grid h-10 w-10 place-items-center text-2xl outline-none hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714]">
+              <button type="button" onClick={closeAll} aria-label="Close navigation menu" className="grid h-11 w-11 place-items-center text-2xl outline-none hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714]">
                 <span aria-hidden="true">×</span>
               </button>
             </div>
@@ -358,7 +359,7 @@ export default function HomeHeader({
               </ul>
             </div>
 
-            <Link href="/pages/contact" onClick={closeAll} className="mt-auto border-t border-[#E4E1D9] pt-5 text-[9px] font-semibold uppercase tracking-[0.15em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
+            <Link href="/pages/contact" onClick={closeAll} className="mt-auto border-t border-[#E4E1D9] pt-5 text-xs font-semibold tracking-wide outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
               Need a hand? Contact ALLFINDS <span aria-hidden="true">↗</span>
             </Link>
           </nav>

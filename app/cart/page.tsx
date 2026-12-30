@@ -48,22 +48,22 @@ async function CartContent() {
   return (
     <>
         {unavailable ? (
-          <div className="mt-9 border border-[#E4E1D9] bg-[#EDEBE4] p-8 text-sm">
+          <div className="mt-9 rounded-2xl border border-[#E4E1D9] bg-white p-8 text-sm">
             <p>Your saved bag is unavailable. Start a fresh bag to keep shopping.</p>
             <form action={clearInvalidBag}><button className="mt-5 bg-[#171714] px-5 py-3 text-xs font-semibold text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Start a fresh bag</button></form>
           </div>
         ) : !cart || cart.lines.nodes.length === 0 ? (
-          <div className="mt-9 border border-[#E4E1D9] bg-[#EDEBE4] p-8 text-center sm:p-10">
+          <div className="mt-9 rounded-2xl border border-[#E4E1D9] bg-white p-8 text-center sm:p-10">
             <h2 className="font-serif text-2xl">Your bag is waiting for a good find.</h2>
-            <Link href="/collections/all" className="mt-6 inline-flex min-h-14 items-center bg-[#171714] px-6 text-[10px] font-semibold tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Shop all finds</Link>
+            <Link href="/collections/all" className="mt-6 inline-flex min-h-14 items-center rounded-full bg-[#171714] px-6 text-[10px] font-semibold tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Shop all finds</Link>
           </div>
         ) : (
           <>
             <div className="mt-9 divide-y divide-black/10 border-y border-black/10">
               {cart.lines.nodes.map((line) => (
                 <article key={line.id} className="grid grid-cols-[84px_minmax(0,1fr)] gap-4 py-5 sm:grid-cols-[100px_minmax(0,1fr)_auto] sm:items-center">
-                  <div className="relative aspect-[4/5] overflow-hidden bg-[#EDEBE4]">
-                    {line.merchandise.image && <Image src={line.merchandise.image.url} alt={line.merchandise.image.altText || line.merchandise.product.title} fill sizes="100px" className="object-cover" />}
+                  <div className="relative aspect-square overflow-hidden rounded-xl bg-[#EDEBE4]">
+                    {line.merchandise.image && <Image src={line.merchandise.image.url} alt={line.merchandise.image.altText || line.merchandise.product.title} fill sizes="100px" className="object-contain" />}
                   </div>
                   <div className="min-w-0">
                     <a href={`/products/${line.merchandise.product.handle}`} className="font-serif text-lg outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">{line.merchandise.product.title}</a>
@@ -83,10 +83,10 @@ async function CartContent() {
                 </article>
               ))}
             </div>
-            <div className="mt-7 ml-auto max-w-sm">
+            <div className="mt-7 ml-auto max-w-sm rounded-2xl border border-[#E4E1D9] bg-white p-5">
               <div className="flex justify-between text-sm"><span>Subtotal</span><span className="font-bold">{formatPrice(cart.cost.subtotalAmount.amount, cart.cost.subtotalAmount.currencyCode)}</span></div>
               <p className="mt-2 text-xs text-black/55">Shipping and taxes are calculated by Shopify at checkout.</p>
-              <a href={cart.checkoutUrl} className="mt-6 block bg-[#171714] px-6 py-4 text-center text-[10px] font-semibold tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Continue to checkout ↗</a>
+              <a href={cart.checkoutUrl} className="mt-6 block rounded-full bg-[#C8F500] px-6 py-4 text-center text-sm font-bold text-[#171714] outline-none transition-colors hover:bg-[#171714] hover:text-white focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Continue to checkout ↗</a>
             </div>
           </>
         )}

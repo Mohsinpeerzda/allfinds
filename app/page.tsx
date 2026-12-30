@@ -4,7 +4,7 @@ import Image from "next/image";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { FaqAccordion } from "@/components/FaqAccordion";
-import { ProductGrid } from "@/components/ProductCard";
+import { ProductGrid, formatPrice } from "@/components/ProductCard";
 import { defaultHomepageContent, getCollectionProductsPage, getFaqItems, getHomepageContent, getProductsPage, type HomepageContent, type ShopifyFaqItem } from "@/lib/shopify";
 
 function ProductGridFallback() {
@@ -43,12 +43,12 @@ async function TrendingProducts({ content }: { content: HomepageContent }) {
     <>
       <div className="flex flex-wrap items-end justify-between gap-5 border-b border-[#E4E1D9] pb-5">
         <div>
-          {content.trendingEyebrow && <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">{content.trendingEyebrow}</p>}
+          {content.trendingEyebrow && <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-black/60">{content.trendingEyebrow}</p>}
           <h2 className="mt-3 font-serif text-4xl font-normal tracking-[-0.045em] sm:text-5xl">{content.trendingTitle || result.collection?.title}</h2>
           {content.trendingDescription && <p className="mt-3 max-w-2xl text-sm leading-7 text-black/60">{content.trendingDescription}</p>}
         </div>
         {!unavailable && content.trendingViewAllLabel && (
-          <Link href={content.trendingViewAllHref} className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
+          <Link href={content.trendingViewAllHref} className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-xs font-semibold tracking-[0.04em] outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
             {content.trendingViewAllLabel} <span aria-hidden="true">↗</span>
           </Link>
         )}
@@ -62,6 +62,18 @@ async function TrendingProducts({ content }: { content: HomepageContent }) {
         <div className="mt-8 border border-[#E4E1D9] bg-[#F8F7F3] p-8 sm:p-10">
           <h3 className="font-serif text-xl">This selection is being refreshed.</h3>
         </div>
+      ) : products.length === 1 ? (
+        <Link href={`/products/${products[0].handle}`} className="group mt-7 grid overflow-hidden rounded-2xl border border-[#E4E1D9] bg-white outline-none focus-visible:ring-2 focus-visible:ring-[#171714] sm:grid-cols-2">
+          <div className="relative aspect-[5/4] bg-[#EDEBE4] sm:max-h-[380px]">
+            {products[0].featuredImage ? <Image src={products[0].featuredImage.url} alt={products[0].featuredImage.altText || products[0].title} fill sizes="(max-width: 639px) 100vw, 50vw" className="object-contain p-5 transition duration-500 group-hover:scale-[1.03]" /> : <div className="grid h-full place-items-center font-serif text-3xl">ALLFINDS.</div>}
+          </div>
+          <div className="flex min-w-0 flex-col justify-center p-6 sm:p-10 lg:p-14">
+            <h3 className="font-serif text-2xl leading-tight tracking-tight sm:text-4xl">{products[0].title}</h3>
+            <p className="mt-4 text-xl font-semibold">{formatPrice(products[0].priceRange.minVariantPrice.amount, products[0].priceRange.minVariantPrice.currencyCode)}</p>
+            {!products[0].availableForSale && <p className="mt-2 text-sm text-black/60">Sold out</p>}
+            <span className="mt-6 inline-flex w-fit items-center gap-8 rounded-full bg-[#C8F500] px-6 py-3 text-sm font-bold">View product <span aria-hidden="true">↗</span></span>
+          </div>
+        </Link>
       ) : (
         <div className="mt-8">
           <ProductGrid products={products} />
@@ -76,15 +88,15 @@ async function NewArrivalsPreview({ content }: { content: HomepageContent }) {
   const result = await getProductsPage({ first: content.newArrivalsProductsLimit, sortKey: "CREATED_AT", reverse: true });
 
   return (
-    <section aria-labelledby="new-arrivals-heading" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+    <section aria-labelledby="new-arrivals-heading" className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
       <div className="flex flex-wrap items-end justify-between gap-5 border-b border-[#E4E1D9] pb-5">
         <div>
-          {content.newArrivalsEyebrow && <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">{content.newArrivalsEyebrow}</p>}
+          {content.newArrivalsEyebrow && <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-black/60">{content.newArrivalsEyebrow}</p>}
           <h2 id="new-arrivals-heading" className="mt-3 font-serif text-4xl font-normal tracking-[-0.045em] sm:text-5xl">{content.newArrivalsTitle}</h2>
           {content.newArrivalsDescription && <p className="mt-3 max-w-2xl text-sm leading-7 text-black/60">{content.newArrivalsDescription}</p>}
         </div>
         {content.newArrivalsViewAllLabel && (
-          <Link href={content.newArrivalsViewAllHref} className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
+          <Link href={content.newArrivalsViewAllHref} className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-xs font-semibold tracking-[0.04em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
             {content.newArrivalsViewAllLabel} <span aria-hidden="true">↗</span>
           </Link>
         )}
@@ -107,7 +119,7 @@ async function FaqPreview({ content }: { content: HomepageContent }) {
   } catch (error) {
     console.error("Homepage FAQ content unavailable.", error);
     return (
-      <section aria-labelledby="faq-heading" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+      <section aria-labelledby="faq-heading" className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
         <h2 id="faq-heading" className="font-serif text-4xl tracking-[-0.045em] sm:text-5xl">{content.faqTitle}</h2>
         <p role="alert" className="mt-6 text-sm text-black/60">FAQ content is temporarily unavailable.</p>
       </section>
@@ -116,13 +128,13 @@ async function FaqPreview({ content }: { content: HomepageContent }) {
   if (items.length === 0) return null;
 
   return (
-    <section aria-labelledby="faq-heading" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+    <section aria-labelledby="faq-heading" className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
       <div className="flex flex-wrap items-end justify-between gap-5">
         <div>
-          {content.faqEyebrow && <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">{content.faqEyebrow}</p>}
+          {content.faqEyebrow && <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-black/60">{content.faqEyebrow}</p>}
           <h2 id="faq-heading" className="mt-3 font-serif text-4xl tracking-[-0.045em] sm:text-5xl">{content.faqTitle}</h2>
         </div>
-        <Link href={content.faqViewAllHref} className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
+        <Link href={content.faqViewAllHref} className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-xs font-semibold tracking-[0.04em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
           {content.faqViewAllLabel} <span aria-hidden="true">↗</span>
         </Link>
       </div>
@@ -163,10 +175,11 @@ async function HomeContent() {
   return (
     <main className="bg-[#F8F7F3] text-[#171714]">
       {content.heroVisible && (
-        <section className="mx-auto grid max-w-[1440px] items-center gap-8 px-5 py-8 sm:px-8 sm:py-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12 lg:px-12 lg:py-10">
-          <div className="flex min-w-0 flex-col justify-center py-6 lg:py-12">
-            {content.heroEyebrow && <p className="mb-5 text-[9px] font-semibold tracking-[0.22em] text-black/50">{content.heroEyebrow}</p>}
-            <h1 className="max-w-[11ch] whitespace-pre-line text-balance break-normal font-serif text-[clamp(3.4rem,6.4vw,6.75rem)] font-normal leading-[0.94] tracking-[-0.055em]">
+        <section className="mx-auto max-w-[1440px] px-4 pt-5 sm:px-8 sm:pt-7 lg:px-12">
+          <div className="grid overflow-hidden rounded-[1.5rem] bg-[#EDEBE4] lg:grid-cols-[0.9fr_1.1fr]">
+          <div className="flex min-w-0 flex-col justify-center px-6 py-10 sm:px-10 sm:py-12 lg:px-12 xl:px-16">
+            {content.heroEyebrow && <p className="mb-5 text-[11px] font-bold uppercase tracking-[0.14em] text-black/60">{content.heroEyebrow}</p>}
+            <h1 className="max-w-[15ch] whitespace-pre-line text-balance break-words font-serif text-[clamp(2.8rem,5.5vw,5.8rem)] font-normal leading-[0.94] tracking-[-0.055em]">
               {content.heroTitle}
             </h1>
 
@@ -180,16 +193,17 @@ async function HomeContent() {
               <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
                 <Link
                   href={content.heroButtonHref}
-                  className="inline-flex min-h-14 w-full items-center justify-between gap-12 bg-[#171714] px-6 text-[10px] font-semibold tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-4 sm:w-auto"
+                  className="inline-flex min-h-14 w-full items-center justify-between gap-10 rounded-full bg-[#171714] px-7 text-sm font-semibold text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-4 sm:w-auto"
                 >
                   <span>{content.heroButtonLabel}</span>
                   <span aria-hidden="true" className="text-base">↗</span>
                 </Link>
+                {content.heroButtonHref !== "/collections/all" && <Link href="/collections/all" className="text-sm font-semibold underline decoration-black/30 underline-offset-4 hover:decoration-black focus-visible:ring-2 focus-visible:ring-[#171714]">Explore all finds</Link>}
               </div>
             )}
           </div>
 
-          <div className="relative isolate aspect-[4/3] overflow-hidden bg-[#EDEBE4] sm:aspect-[5/4] lg:aspect-auto lg:min-h-[600px] xl:min-h-[660px]">
+          <div className="relative isolate aspect-[5/4] overflow-hidden bg-[#EDEBE4] lg:aspect-auto lg:min-h-[490px] xl:min-h-[530px]">
             {content.heroImage ? (
               <Image
                 src={content.heroImage.url}
@@ -203,7 +217,7 @@ async function HomeContent() {
               <div className="absolute inset-0 bg-[#E8E5DC]" aria-hidden="true" />
             )}
             {(content.heroCardTitle || content.heroCardImage) && (
-              <div className="absolute bottom-4 left-4 flex max-w-[min(22rem,calc(100%-2rem))] items-center gap-4 bg-[#F8F7F3]/95 p-3 sm:bottom-6 sm:left-6 sm:p-4">
+              <div className="absolute bottom-4 left-4 flex max-w-[min(22rem,calc(100%-2rem))] items-center gap-4 rounded-xl bg-white/95 p-3 shadow-sm sm:bottom-6 sm:left-6 sm:p-4">
                 {content.heroCardImage && (
                   <span className="relative h-14 w-14 shrink-0 overflow-hidden bg-[#EDEBE4] sm:h-16 sm:w-16">
                     <Image src={content.heroCardImage.url} alt={content.heroCardImage.altText || ""} fill sizes="64px" className="object-cover" />
@@ -213,45 +227,39 @@ async function HomeContent() {
               </div>
             )}
           </div>
+          </div>
         </section>
       )}
 
       {content.categoriesVisible && (
-      <section id="categories" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+      <section id="categories" className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
         <div className="flex flex-wrap items-end justify-between gap-5">
           <div>
-            {content.categoriesEyebrow && <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">{content.categoriesEyebrow}</p>}
+            {content.categoriesEyebrow && <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-black/60">{content.categoriesEyebrow}</p>}
             <h2 className="mt-3 font-serif text-4xl font-normal tracking-[-0.045em] sm:text-5xl">{content.categoriesTitle}</h2>
           </div>
           {content.categoriesViewAllLabel && (
-            <Link href={content.categoriesViewAllHref} className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
+            <Link href={content.categoriesViewAllHref} className="inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-xs font-semibold tracking-[0.04em] outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
               {content.categoriesViewAllLabel} <span aria-hidden="true">↗</span>
             </Link>
           )}
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {content.categories.map((category) => {
             const image = category.image;
-            if (!image) return null;
             return (
             <Link
               href={category.href}
               key={`${category.number}-${category.name}`}
-              className="group relative flex aspect-[4/5] items-end overflow-hidden bg-[#EDEBE4] outline-none focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-4 sm:min-h-[300px] lg:min-h-[360px]"
+              className="group overflow-hidden rounded-2xl border border-[#E4E1D9] bg-white outline-none transition hover:shadow-md focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-4"
             >
-              <Image
-                src={image.url}
-                alt=""
-                fill
-                sizes="(max-width: 1279px) 50vw, 25vw"
-                className="object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#171714]/80 via-[#171714]/5 to-[#171714]/10" aria-hidden="true" />
-              <span className="absolute left-4 top-4 z-10 text-[9px] font-semibold tracking-[0.16em] text-white/80 sm:left-6 sm:top-6">{category.number}</span>
-              <div className="relative z-10 flex w-full items-end justify-between gap-3 p-4 text-white sm:p-6">
-                <h3 className="max-w-[14ch] font-serif text-base leading-tight sm:text-xl">{category.name}</h3>
-                <span aria-hidden="true" className="text-xl transition-transform group-hover:translate-x-1 group-focus-visible:translate-x-1">↗</span>
+              <div className="relative aspect-[5/4] overflow-hidden bg-[#EDEBE4]">
+                {image ? <Image src={image.url} alt={image.altText || ""} fill sizes="(max-width: 1023px) 50vw, 25vw" className="object-cover transition duration-500 group-hover:scale-105" /> : <div className="grid h-full place-items-center font-serif text-3xl text-black/35">AF.</div>}
+              </div>
+              <div className="flex min-h-[72px] items-center justify-between gap-2 p-3 sm:p-4">
+                <h3 className="text-sm font-semibold leading-tight sm:text-base">{category.name}</h3>
+                <span aria-hidden="true" className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#EDEBE4] transition group-hover:bg-[#C8F500]">↗</span>
               </div>
             </Link>
           );
@@ -261,7 +269,7 @@ async function HomeContent() {
       )}
 
       {content.trendingVisible && (
-      <section id="trending" className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+      <section id="trending" className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
         <Suspense fallback={<ProductGridFallback />}>
           <TrendingProducts content={content} />
         </Suspense>
@@ -282,16 +290,16 @@ async function HomeContent() {
               return (
                 <article
                   key={`${banner.title}-${index}`}
-                  className={`group overflow-hidden ${banner.image ? "grid md:grid-cols-[0.9fr_1.1fr]" : ""} ${dark ? "bg-[#171714] text-white" : "bg-[#EDEBE4] text-[#171714]"}`}
+                  className={`group overflow-hidden rounded-3xl ${banner.image ? "grid md:grid-cols-[0.9fr_1.1fr]" : ""} ${dark ? "bg-[#171714] text-white" : "bg-[#EDEBE4] text-[#171714]"}`}
                 >
-                  <div className={`flex flex-col justify-center ${banner.image ? "min-h-[300px] p-7 sm:p-10 lg:p-14" : "min-h-[320px] p-7 sm:min-h-[360px] sm:p-12 lg:min-h-[400px] lg:p-16"}`}>
+                  <div className={`flex flex-col justify-center ${banner.image ? "min-h-[300px] p-7 sm:p-10 lg:p-14" : "min-h-[245px] p-7 sm:p-12 lg:p-14"}`}>
                     <p className={`text-[9px] font-semibold tracking-[0.22em] ${dark ? "text-[#C8F500]" : "text-black/50"}`}>THE ALLFINDS EDIT</p>
                     <h2 className="mt-5 max-w-[16ch] font-serif text-[clamp(2.6rem,5.4vw,4.6rem)] font-normal leading-[0.98] tracking-[-0.045em]">{banner.title}</h2>
                     {banner.body && <p className={`mt-5 max-w-xl text-sm leading-7 ${dark ? "text-white/65" : "text-black/60"}`}>{banner.body}</p>}
                     {banner.label && (
                       <Link
                         href={banner.href}
-                        className={`mt-8 inline-flex w-fit items-center gap-8 border-b pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none focus-visible:ring-2 ${dark ? "border-[#C8F500] text-[#C8F500] focus-visible:ring-[#C8F500]" : "border-black/30 text-[#171714] focus-visible:ring-[#171714]"}`}
+                        className={`mt-8 inline-flex w-fit items-center gap-8 border-b pb-2 text-xs font-semibold tracking-[0.04em] outline-none focus-visible:ring-2 ${dark ? "border-[#C8F500] text-[#C8F500] focus-visible:ring-[#C8F500]" : "border-black/30 text-[#171714] focus-visible:ring-[#171714]"}`}
                       >
                         {banner.label}<span aria-hidden="true">↗</span>
                       </Link>
@@ -318,11 +326,11 @@ async function HomeContent() {
       {content.brandStoryVisible && (
         <section id="about" className="border-y border-[#E4E1D9] bg-[#EDEBE4]">
           <div className={`mx-auto grid max-w-[1440px] ${content.brandStoryImage ? "md:grid-cols-[1.05fr_0.95fr]" : ""}`}>
-            <div className="px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+            <div className="px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
               <h2 className="mt-3 max-w-[18ch] font-serif text-4xl tracking-[-0.045em] sm:text-5xl">{content.brandStoryHeading}</h2>
               <p className="mt-5 max-w-3xl text-sm leading-7 text-black/65">{content.brandStoryDescription}</p>
               {content.brandStoryButtonLabel && (
-                <Link href={content.brandStoryButtonHref} className="mt-7 inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-[9px] font-semibold tracking-[0.16em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
+                <Link href={content.brandStoryButtonHref} className="mt-7 inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-xs font-semibold tracking-[0.04em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
                   {content.brandStoryButtonLabel} <span aria-hidden="true">↗</span>
                 </Link>
               )}
@@ -337,15 +345,15 @@ async function HomeContent() {
       )}
 
       {content.promisesVisible && content.promises.length > 0 && (
-        <section className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 sm:py-16 lg:px-12 lg:py-20">
+        <section className="mx-auto max-w-[1440px] px-5 py-10 sm:px-8 sm:py-12 lg:px-12 lg:py-14">
           <div className="max-w-2xl">
-            {content.promisesEyebrow && <p className="text-[9px] font-semibold tracking-[0.22em] text-black/50">{content.promisesEyebrow}</p>}
+            {content.promisesEyebrow && <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-black/60">{content.promisesEyebrow}</p>}
             {content.promisesTitle && <h2 className="mt-3 font-serif text-4xl tracking-[-0.045em] sm:text-5xl">{content.promisesTitle}</h2>}
             {content.promisesDescription && <p className="mt-4 text-sm leading-7 text-black/65">{content.promisesDescription}</p>}
           </div>
           <div className="mt-8 grid gap-6 md:grid-cols-3 md:gap-8">
             {content.promises.map((promise, index) => (
-              <article key={`${promise.title}-${index}`} className="border-t border-[#171714]/15 pt-5">
+              <article key={`${promise.title}-${index}`} className="rounded-2xl border border-[#E4E1D9] bg-white p-6">
                 {promise.icon && <span aria-hidden="true" className="text-xl text-black/50">{promise.icon}</span>}
                 <h3 className="mt-4 text-[15px] font-semibold tracking-[-0.02em]">{promise.title}</h3>
                 <p className="mt-2 max-w-sm text-sm leading-6 text-black/60">{promise.description}</p>
