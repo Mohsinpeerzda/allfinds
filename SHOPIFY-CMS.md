@@ -179,3 +179,7 @@ Without webhook configuration, cached CMS reads expire on the short Next.js cach
 - No newsletter provider is configured, so no nonfunctional signup form is shown.
 - Webhook environment configuration and Shopify subscriptions remain an Admin/deployment step.
 - No Shopify product, collection, payment, tax, shipping, domain, or legal configuration was changed.
+
+### Premium campaign (optional fields)
+
+The premium hero opens with the approved campaign artwork and copy, then offers the existing Shopify-managed hero as the second slide. The existing `show_hero` setting controls both. To let the client replace the opening campaign without code, optionally add these storefront-readable fields to `allfinds_homepage`: `campaign_title` (single-line text), `campaign_description` (multi-line text), `campaign_button_label` (single-line text), `campaign_button_url` (URL), and `campaign_image` (image file reference). Unset values retain the approved design. Existing fields, CMS images and category links are retained. The on-site wordmark uses the new typographic brand treatment rather than the legacy header-logo file; the file is not deleted.

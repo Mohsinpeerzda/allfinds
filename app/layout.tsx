@@ -4,6 +4,8 @@ import SiteFooter from "@/components/SiteFooter";
 import SiteHeader from "@/components/SiteHeader";
 import { getSiteSettings } from "@/lib/shopify";
 import { getSiteUrl } from "@/lib/site-url";
+import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/manrope";
 import "./globals.css";
 
 const siteUrl = getSiteUrl();
@@ -24,7 +26,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <a
           href="#main-content"
-          className="sr-only z-50 bg-[#C8F500] px-4 py-3 text-sm font-semibold text-[#171714] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+          className="sr-only z-50 bg-[#C6FF00] px-4 py-3 text-sm font-semibold text-[#171714] focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
           Skip to content
         </a>

@@ -44,7 +44,7 @@ async function SearchResults({ searchParams }: { searchParams: Promise<{ q?: str
       <form action="/search" className="mb-9 flex max-w-xl gap-2">
         <label htmlFor="q" className="sr-only">Search products</label>
         <input id="q" name="q" type="search" defaultValue={query} placeholder="What are you looking for?" className="min-w-0 flex-1 border border-[#E4E1D9] bg-white px-4 py-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[#171714]" />
-        <button className="bg-[#171714] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">Search</button>
+        <button className="bg-[#171714] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C6FF00] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">Search</button>
       </form>
       {!query ? <p className="text-sm text-[#66665F]">Search the latest ALLFINDS products.</p> : result?.error ? (
         <p role="alert" className="border border-[#E4E1D9] bg-[#EDEBE4] p-8 text-sm">Search results could not be loaded. <Link href={`/search?q=${encodeURIComponent(query)}`} className="font-semibold underline underline-offset-4">Try again</Link>.</p>

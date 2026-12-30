@@ -45,6 +45,8 @@ export type ShopifyProduct = {
   availableForSale: boolean;
   featuredImage: ShopifyImage | null;
   images?: { nodes: ShopifyImage[] };
+  previewImages?: { nodes: ShopifyImage[] };
+  previewVariants?: { nodes: ShopifyVariant[] };
   priceRange: { minVariantPrice: ShopifyMoney };
   compareAtPriceRange: { minVariantPrice: ShopifyMoney };
   seo?: ShopifySEO | null;
@@ -74,6 +76,11 @@ export type HomepagePromo = { title: string; body: string; label: string; href: 
 export type HomepagePromise = { icon: string; title: string; description: string; displayOrder: number };
 export type HomepageContent = {
   heroVisible: boolean;
+  campaignTitle?: string;
+  campaignDescription?: string;
+  campaignButtonLabel?: string;
+  campaignButtonHref?: string;
+  campaignImage?: ShopifyImage | null;
   heroEyebrow: string;
   heroTitle: string;
   heroDescription: string;
@@ -219,6 +226,8 @@ export async function shopifyFetch<T>(query: string, variables: Record<string, u
 const productSummaryFields = `
   id title handle description availableForSale
   featuredImage { url altText width height }
+  previewImages: images(first: 2) { nodes { url altText width height } }
+  previewVariants: variants(first: 2) { nodes { id title availableForSale price { amount currencyCode } compareAtPrice { amount currencyCode } image { url altText width height } } }
   priceRange { minVariantPrice { amount currencyCode } }
   compareAtPriceRange { minVariantPrice { amount currencyCode } }
   seo { title description }
@@ -677,6 +686,11 @@ export async function getHomepageContent(): Promise<HomepageContent> {
     ) && Boolean(brandStoryHeading && brandStoryDescription);
     return {
       heroVisible: booleanField(fields, "show_hero", Boolean(heroTitle || heroImage)),
+      campaignTitle: textField(fields, "campaign_title"),
+      campaignDescription: textField(fields, "campaign_description"),
+      campaignButtonLabel: textField(fields, "campaign_button_label"),
+      campaignButtonHref: safeContentHref(fields.get("campaign_button_url")?.value, "/collections/all"),
+      campaignImage: referenceImage(fields.get("campaign_image")?.reference),
       heroEyebrow: textField(fields, "hero_eyebrow", fallback.heroEyebrow),
       heroTitle,
       heroDescription: textField(fields, "hero_description", fallback.heroDescription),

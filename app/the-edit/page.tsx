@@ -70,7 +70,7 @@ export default async function TheEditPage() {
                 {category.image && <Image src={category.image.url} alt="" fill sizes="(max-width: 1023px) 50vw, 25vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />}
                 {category.image && <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#171714]/75 to-transparent" />}
                 <span className={`relative z-10 flex w-full items-end justify-between gap-3 p-4 font-serif text-base sm:p-6 sm:text-xl ${category.image ? "text-white" : "text-[#171714]"}`}>
-                  {category.name}<span aria-hidden="true" className="font-sans text-lg text-[#C8F500]">↗</span>
+                  {category.name}<span aria-hidden="true" className="font-sans text-lg text-[#C6FF00]">↗</span>
                 </span>
               </Link>
             ))}

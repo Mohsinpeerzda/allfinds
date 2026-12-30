@@ -1,6 +1,6 @@
 "use server";
 
-import { getProductsPage } from "@/lib/shopify";
+import { getProductsPage, getProductByHandle } from "@/lib/shopify";
 
 export async function getProductSuggestions(query: string) {
   const normalizedQuery = query.trim().slice(0, 100);
@@ -13,4 +13,9 @@ export async function getProductSuggestions(query: string) {
   }
 
   return { products: result.nodes, error: false };
+}
+
+export async function getQuickProduct(handle: string) {
+  if (!/^[a-z0-9][a-z0-9-]{0,255}$/.test(handle)) return null;
+  try { return await getProductByHandle(handle); } catch { return null; }
 }

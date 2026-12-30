@@ -103,39 +103,15 @@ export default function HomeHeader({
   const featureLabel = campaign?.label || (featuredCategory ? "Explore category" : "");
 
   return (
-    <header className="sticky top-0 z-50 border-b border-[#E4E1D9] bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex h-[76px] max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+    <header className="af-site-header sticky top-0 z-50 bg-[#0A0A0A]">
+      <div className="af-header-row mx-auto flex h-[66px] max-w-[1680px] items-center justify-between gap-3 px-4 sm:px-8 lg:px-10">
         <Link
           href="/"
           aria-label="ALLFINDS home"
           onClick={closeAll}
           className="flex shrink-0 flex-col items-start outline-none focus-visible:ring-2 focus-visible:ring-[#171714]"
         >
-          {siteSettings.logo ? (
-            <>
-              <span className="relative block h-[30px] overflow-hidden sm:hidden" style={{ width: `${siteSettings.mobileLogoWidth}px` }}>
-                <Image src={siteSettings.logo.url} alt={siteSettings.logo.altText || "ALLFINDS — WHERE EVERY FIND MATTERS."} fill sizes="150px" preload className="object-contain" />
-              </span>
-              <span className="relative hidden h-[36px] overflow-hidden sm:block" style={{ width: `${siteSettings.desktopLogoWidth}px` }}>
-                <Image src={siteSettings.logo.url} alt="" aria-hidden="true" fill sizes="200px" preload className="object-contain" />
-              </span>
-            </>
-          ) : (
-            <span className="relative block h-[30px] w-[122px] overflow-hidden sm:h-[36px] sm:w-[144px]">
-              <Image
-                src="/allfinds-logo.jpg"
-                alt="ALLFINDS — WHERE EVERY FIND MATTERS."
-                fill
-                sizes="(max-width: 639px) 122px, 144px"
-                preload
-                className="mix-blend-multiply object-cover"
-                style={{ objectPosition: "center 46%" }}
-              />
-            </span>
-          )}
-          <span className="mt-0.5 hidden text-[9px] font-medium uppercase tracking-[0.08em] text-black/60 lg:block">
-            {siteSettings.footerTagline}
-          </span>
+          <span className="af-wordmark">ALLFINDS<span>.</span></span>
         </Link>
 
         <nav aria-label="Primary navigation" className={`${siteSettings.headerNavigationVisible ? "hidden lg:flex" : "hidden"} h-full items-center gap-4 lg:gap-7`}>
@@ -163,19 +139,19 @@ export default function HomeHeader({
           ))}
         </nav>
 
-        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2 lg:ml-0">
+        <div className="af-header-actions ml-auto flex shrink-0 items-center gap-1 sm:gap-2 lg:ml-0">
           <button
             type="button"
             aria-label="Search products"
             aria-expanded={activePanel === "search"}
             aria-controls="search-overlay"
             onClick={() => setActivePanel((panel) => panel === "search" ? null : "search")}
-            className="grid h-11 w-11 place-items-center rounded-full border border-[#E4E1D9] outline-none transition-colors hover:border-[#C8F500] hover:bg-[#C8F500] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2"
+            className="af-header-action af-search-trigger grid h-11 w-11 place-items-center rounded-full border border-[#E4E1D9] outline-none transition-colors hover:border-[#C6FF00] hover:bg-[#C6FF00] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-[19px] w-[19px]">
               <circle cx="10.8" cy="10.8" r="6.4" stroke="currentColor" strokeWidth="1.5" />
               <path d="m15.5 15.5 4 4" stroke="currentColor" strokeLinecap="round" strokeWidth="1.5" />
-            </svg>
+            </svg><span className="af-search-label">Search finds</span>
           </button>
 
           <button
@@ -184,7 +160,7 @@ export default function HomeHeader({
             aria-expanded={activePanel === "bag"}
             aria-controls="shopping-bag-drawer"
             onClick={() => setActivePanel((panel) => panel === "bag" ? null : "bag")}
-            className="grid h-11 w-11 place-items-center rounded-full border border-[#E4E1D9] outline-none transition-colors hover:border-[#C8F500] hover:bg-[#C8F500] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2"
+            className="af-header-action grid h-11 w-11 place-items-center rounded-full border border-[#E4E1D9] outline-none transition-colors hover:border-[#C6FF00] hover:bg-[#C6FF00] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-[19px] w-[19px]">
               <path d="M5.5 8.5h13l-1 12h-11l-1-12Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" />
@@ -199,7 +175,7 @@ export default function HomeHeader({
               aria-expanded={activePanel === "mobile"}
               aria-controls="mobile-navigation"
               onClick={() => setActivePanel((panel) => panel === "mobile" ? null : "mobile")}
-              className="grid h-11 w-11 place-items-center rounded-full outline-none transition-colors hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2 lg:hidden"
+              className="af-header-menu grid h-11 w-11 place-items-center rounded-full outline-none transition-colors hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2 lg:hidden"
             >
               <span aria-hidden="true" className="flex w-5 flex-col gap-1.5">
                 <span className={`h-px w-full bg-[#171714] transition ${activePanel === "mobile" ? "translate-y-[4px] rotate-45" : ""}`} />
@@ -244,7 +220,7 @@ export default function HomeHeader({
               <p className="mt-4 border-y border-[#E4E1D9] py-5 text-sm text-black/55">Shop collections are being prepared.</p>
             )}
             <Link href="/collections/all" onClick={closeAll} className="mt-5 inline-flex items-center gap-3 border-b border-[#171714]/40 pb-2 text-xs font-semibold tracking-wide outline-none hover:border-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
-              View all products <span aria-hidden="true">↗</span>
+              View all products <span aria-hidden="true" className="af-arrow" />
             </Link>
           </div>
 
@@ -256,7 +232,7 @@ export default function HomeHeader({
                 {campaign?.body && <p className="mt-3 line-clamp-3 text-xs leading-5 text-black/60">{campaign.body}</p>}
                 {featureLabel && (
                   <Link href={featureHref} onClick={closeAll} className="mt-5 inline-flex w-fit items-center gap-3 border-b border-black/35 pb-1.5 text-[9px] font-semibold uppercase tracking-[0.14em] outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
-                    {featureLabel} <span aria-hidden="true">↗</span>
+                    {featureLabel} <span aria-hidden="true" className="af-arrow" />
                   </Link>
                 )}
               </div>
@@ -360,12 +336,18 @@ export default function HomeHeader({
             </div>
 
             <Link href="/pages/contact" onClick={closeAll} className="mt-auto border-t border-[#E4E1D9] pt-5 text-xs font-semibold tracking-wide outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">
-              Need a hand? Contact ALLFINDS <span aria-hidden="true">↗</span>
+              Need a hand? Contact ALLFINDS <span aria-hidden="true" className="af-arrow" />
             </Link>
           </nav>
         </div>
       )}
 
+      {!activePanel && <nav className="af-bottom-nav" aria-label="Mobile shopping navigation">
+        <Link href="/" aria-label="Home"><span aria-hidden="true">⌂</span>Home</Link>
+        <Link href="/collections" aria-label="Browse categories"><span aria-hidden="true">▦</span>Shop</Link>
+        <button type="button" onClick={() => setActivePanel("search")}><span aria-hidden="true">⌕</span>Search</button>
+        <button type="button" onClick={() => setActivePanel("bag")}><span aria-hidden="true">▢</span>Bag</button>
+      </nav>}
       <SearchOverlay open={activePanel === "search"} onClose={closeAll} />
       <BagDrawer open={activePanel === "bag"} onClose={closeAll} />
     </header>

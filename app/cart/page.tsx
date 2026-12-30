@@ -50,12 +50,12 @@ async function CartContent() {
         {unavailable ? (
           <div className="mt-9 rounded-2xl border border-[#E4E1D9] bg-white p-8 text-sm">
             <p>Your saved bag is unavailable. Start a fresh bag to keep shopping.</p>
-            <form action={clearInvalidBag}><button className="mt-5 bg-[#171714] px-5 py-3 text-xs font-semibold text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Start a fresh bag</button></form>
+            <form action={clearInvalidBag}><button className="mt-5 bg-[#171714] px-5 py-3 text-xs font-semibold text-white outline-none transition-colors hover:bg-[#C6FF00] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Start a fresh bag</button></form>
           </div>
         ) : !cart || cart.lines.nodes.length === 0 ? (
           <div className="mt-9 rounded-2xl border border-[#E4E1D9] bg-white p-8 text-center sm:p-10">
             <h2 className="font-serif text-2xl">Your bag is waiting for a good find.</h2>
-            <Link href="/collections/all" className="mt-6 inline-flex min-h-14 items-center rounded-full bg-[#171714] px-6 text-[10px] font-semibold tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Shop all finds</Link>
+            <Link href="/collections/all" className="mt-6 inline-flex min-h-14 items-center rounded-full bg-[#171714] px-6 text-[10px] font-semibold tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C6FF00] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Shop all finds</Link>
           </div>
         ) : (
           <>
@@ -86,7 +86,7 @@ async function CartContent() {
             <div className="mt-7 ml-auto max-w-sm rounded-2xl border border-[#E4E1D9] bg-white p-5">
               <div className="flex justify-between text-sm"><span>Subtotal</span><span className="font-bold">{formatPrice(cart.cost.subtotalAmount.amount, cart.cost.subtotalAmount.currencyCode)}</span></div>
               <p className="mt-2 text-xs text-black/55">Shipping and taxes are calculated by Shopify at checkout.</p>
-              <a href={cart.checkoutUrl} className="mt-6 block rounded-full bg-[#C8F500] px-6 py-4 text-center text-sm font-bold text-[#171714] outline-none transition-colors hover:bg-[#171714] hover:text-white focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Continue to checkout ↗</a>
+              <a href={cart.checkoutUrl} className="mt-6 block rounded-full bg-[#C6FF00] px-6 py-4 text-center text-sm font-bold text-[#171714] outline-none transition-colors hover:bg-[#171714] hover:text-white focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">Continue to checkout ↗</a>
             </div>
           </>
         )}

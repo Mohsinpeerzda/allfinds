@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { QuickShop } from "./QuickShop";
 import type { ShopifyProduct } from "@/lib/shopify";
 
 export function formatPrice(amount: string, currency: string) {
@@ -11,25 +12,23 @@ export function formatPrice(amount: string, currency: string) {
 }
 
 export function ProductCard({ product }: { product: ShopifyProduct }) {
+  const secondImage = product.previewImages?.nodes.find((image) => image.url !== product.featuredImage?.url);
   return (
-    <article className="af-product-card group min-w-0 overflow-hidden rounded-2xl bg-white transition-shadow hover:shadow-lg">
-      <Link href={`/products/${product.handle}`} className="block outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#171714]">
-        <div className="relative aspect-[4/4.3] overflow-hidden bg-white">
-          {product.featuredImage ? (
-            <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} fill sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw" className="object-contain transition duration-500 ease-out group-hover:scale-[1.045]" />
-          ) : (
-            <div className="grid h-full place-items-center font-serif text-2xl text-black/45">ALLFINDS.</div>
-          )}
-          {!product.availableForSale && <span className="absolute left-3 top-3 rounded-full bg-white px-3 py-1.5 text-[11px] font-semibold">Sold out</span>}
-        </div>
-        <div className="flex min-h-[145px] flex-col border-t border-[#EDEBE4] p-3 sm:p-4">
-          <h3 className="line-clamp-2 min-h-10 text-sm font-semibold leading-5 group-hover:underline group-hover:underline-offset-4">{product.title}</h3>
-          <p className="mt-2 text-lg font-bold tracking-tight tabular-nums">{formatPrice(product.priceRange.minVariantPrice.amount, product.priceRange.minVariantPrice.currencyCode)}</p>
-          <span className="mt-4 flex min-h-10 items-center justify-between gap-2 rounded-full bg-[#F3F3EF] px-3 text-xs font-bold transition group-hover:bg-[#C8F500]">
-            {product.availableForSale ? "Shop now" : "View details"} <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-white transition group-hover:bg-[#171714] group-hover:text-white">↗</span>
-          </span>
-        </div>
+    <article className="af-product-card group min-w-0">
+      <Link href={`/products/${product.handle}`} className="af-product-photo block outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">
+        {product.featuredImage ? (
+          <Image src={product.featuredImage.url} alt={product.featuredImage.altText || product.title} fill sizes="(max-width: 768px) 50vw, (max-width: 1024px) 33vw, 20vw" className="af-primary-photo object-contain" />
+        ) : <div className="grid h-full place-items-center text-2xl opacity-60">ALLFINDS.</div>}
+        {secondImage && <Image src={secondImage.url} alt="" fill sizes="(max-width: 768px) 50vw, 20vw" className="af-secondary-photo object-contain" />}
+        {!product.availableForSale && <span className="af-sold-out">Sold out</span>}
       </Link>
+      <div className="af-card-info">
+        <Link href={`/products/${product.handle}`} className="af-card-title"><h3>{product.title}</h3></Link>
+        <div className="af-card-bottom">
+          <p className="af-card-price">{formatPrice(product.priceRange.minVariantPrice.amount, product.priceRange.minVariantPrice.currencyCode)}</p>
+          <QuickShop product={product} />
+        </div>
+      </div>
     </article>
   );
 }

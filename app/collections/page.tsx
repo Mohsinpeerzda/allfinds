@@ -41,12 +41,12 @@ async function CollectionsContent({ searchParams }: { searchParams: Promise<Para
         ) : (
           <>
             <div className="mt-9 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Link href="/collections/all" className="group flex min-h-64 items-end justify-between rounded-2xl bg-[#171714] p-5 font-serif text-2xl text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">All finds <span aria-hidden="true" className="font-sans text-base">↗</span></Link>
+              <Link href="/collections/all" className="group flex min-h-64 items-end justify-between rounded-2xl bg-[#171714] p-5 font-serif text-2xl text-white outline-none transition-colors hover:bg-[#C6FF00] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">All finds <span aria-hidden="true" className="font-sans text-base">↗</span></Link>
               {result.nodes.map((collection) => (
                 <Link href={`/collections/${collection.handle}`} key={collection.id} className="group relative flex min-h-64 items-end justify-between overflow-hidden rounded-2xl bg-[#EDEBE4] p-5 outline-none focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">
                   {collection.image && <Image src={collection.image.url} alt={collection.image.altText || ""} fill sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />}
                   {collection.image && <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#171714]/75 via-[#171714]/10 to-transparent" />}
-                  <span className={`relative z-10 max-w-[16ch] font-serif text-2xl leading-tight ${collection.image ? "text-white" : "text-[#171714]"}`}>{collection.title}</span><span aria-hidden="true" className="relative z-10 text-xl text-[#C8F500]">↗</span>
+                  <span className={`relative z-10 max-w-[16ch] font-serif text-2xl leading-tight ${collection.image ? "text-white" : "text-[#171714]"}`}>{collection.title}</span><span aria-hidden="true" className="relative z-10 text-xl text-[#C6FF00]">↗</span>
                 </Link>
               ))}
             </div>

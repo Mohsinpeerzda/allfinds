@@ -93,7 +93,7 @@ export function BagDrawer({ open, onClose }: BagDrawerProps) {
         aria-modal={open || undefined}
         aria-labelledby="bag-drawer-title"
         tabIndex={-1}
-        className="absolute inset-y-0 right-0 flex h-full w-full max-w-[480px] flex-col border-l border-[#E4E1D9] bg-[#F8F7F3] text-[#171714] shadow-2xl"
+        className="af-bag-panel absolute inset-y-0 right-0 flex h-full w-full max-w-[480px] flex-col border-l border-[#E4E1D9] bg-[#F8F7F3] text-[#171714] shadow-2xl"
       >
         <header className="flex items-center justify-between border-b border-[#E4E1D9] px-5 py-5 sm:px-7">
           <div>
@@ -124,7 +124,7 @@ export function BagDrawer({ open, onClose }: BagDrawerProps) {
           ) : !cart || cart.lines.nodes.length === 0 ? (
             <div className="py-10 text-center">
               <p className="font-serif text-xl">Your bag is waiting for a good find.</p>
-              <Link href="/collections/all" onClick={onClose} className="mt-6 inline-flex min-h-12 items-center bg-[#171714] px-5 text-[9px] font-semibold uppercase tracking-[0.15em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
+              <Link href="/collections/all" onClick={onClose} className="mt-6 inline-flex min-h-12 items-center bg-[#171714] px-5 text-[9px] font-semibold uppercase tracking-[0.15em] text-white outline-none transition-colors hover:bg-[#C6FF00] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714]">
                 Explore all finds
               </Link>
             </div>
@@ -185,7 +185,7 @@ export function BagDrawer({ open, onClose }: BagDrawerProps) {
               <span className="font-semibold">{formatPrice(cart.cost.subtotalAmount.amount, cart.cost.subtotalAmount.currencyCode)}</span>
             </div>
             <p className="mt-2 text-xs leading-5 text-black/55">Shipping and taxes are calculated by Shopify at checkout.</p>
-            <a href={cart.checkoutUrl} className="mt-5 flex min-h-14 items-center justify-between bg-[#171714] px-5 text-[9px] font-semibold uppercase tracking-[0.15em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">
+            <a href={cart.checkoutUrl} className="mt-5 flex min-h-14 items-center justify-between bg-[#171714] px-5 text-[9px] font-semibold uppercase tracking-[0.15em] text-white outline-none transition-colors hover:bg-[#C6FF00] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2">
               Continue to Shopify checkout <span aria-hidden="true">↗</span>
             </a>
             <Link href="/cart" onClick={onClose} className="mt-4 block text-center text-[9px] font-semibold uppercase tracking-[0.14em] underline underline-offset-4 outline-none focus-visible:ring-2 focus-visible:ring-[#171714]">

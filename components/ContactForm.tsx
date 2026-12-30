@@ -68,7 +68,7 @@ export function ContactForm({ supportEmail }: { supportEmail: string }) {
             <input id="contact-website" name="website" type="text" tabIndex={-1} autoComplete="off" />
           </div>
           <div className="sm:col-span-2">
-            <button type="submit" disabled={pending} className="inline-flex min-h-14 items-center justify-between gap-10 bg-[#171714] px-6 text-[10px] font-semibold uppercase tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C8F500] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60">
+            <button type="submit" disabled={pending} className="inline-flex min-h-14 items-center justify-between gap-10 bg-[#171714] px-6 text-[10px] font-semibold uppercase tracking-[0.14em] text-white outline-none transition-colors hover:bg-[#C6FF00] hover:text-[#171714] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60">
               {pending ? "Sending..." : "Send enquiry"}
               <span aria-hidden="true">↗</span>
             </button>

@@ -1,5 +1,4 @@
 import { connection } from "next/server";
-import Image from "next/image";
 import Link from "next/link";
 import { customerPages, isCustomerPageReady } from "@/lib/customer-pages";
 import { getCustomerPages, getHomepageContent, getSiteSettings, type HomepageLink } from "@/lib/shopify";
@@ -38,35 +37,20 @@ export default async function SiteFooter() {
       ];
   const careLinks = settings.footerCareLinks.length ? settings.footerCareLinks : fallbackCareLinks;
   const aboutLinks = settings.footerAboutLinks.length ? visibleAboutLinks : fallbackAboutLinks;
-  const logoAlt = settings.logo?.altText || "ALLFINDS — WHERE EVERY FIND MATTERS.";
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-[#171714] px-5 py-12 text-white sm:px-8 sm:py-16 lg:px-12">
+    <footer className="af-footer bg-[#0A0A0A] px-5 py-12 text-white sm:px-8 sm:py-14 lg:px-12">
       <div className="mx-auto grid max-w-[1440px] gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:gap-x-12">
         <div>
-          <Link
-            href="/"
-            className="inline-flex rounded-lg bg-white px-3 py-2 outline-none focus-visible:ring-2 focus-visible:ring-[#C8F500]"
-          >
-            <span className="relative block h-[34px] overflow-hidden" style={{ width: `${settings.desktopLogoWidth}px` }}>
-              <Image
-                src={settings.logo?.url || "/allfinds-logo.jpg"}
-                alt={logoAlt}
-                fill
-                sizes="200px"
-                className={settings.logo ? "object-contain" : "object-cover"}
-                style={settings.logo ? undefined : { objectPosition: "center 46%" }}
-              />
-            </span>
-          </Link>
+          <Link href="/" className="af-wordmark af-footer-wordmark" aria-label="ALLFINDS home">ALLFINDS<span>.</span></Link>
           {settings.footerBrandDescription && (
             <p className="mt-4 max-w-sm text-sm leading-6 text-white/60">{settings.footerBrandDescription}</p>
           )}
-          <p className="mt-4 max-w-sm text-xs font-semibold tracking-wide text-[#C8F500]">{settings.footerTagline}</p>
+          <p className="mt-4 max-w-sm text-xs font-semibold tracking-wide text-[#C6FF00]">{settings.footerTagline}</p>
           <a
             href={`mailto:${settings.supportEmail}`}
-            className="mt-5 inline-block text-sm text-white/80 underline decoration-white/30 underline-offset-4 outline-none transition hover:text-[#C8F500] focus-visible:ring-2 focus-visible:ring-[#C8F500]"
+            className="mt-5 inline-block text-sm text-white/80 underline decoration-white/30 underline-offset-4 outline-none transition hover:text-[#C6FF00] focus-visible:ring-2 focus-visible:ring-[#C6FF00]"
           >
             {settings.supportEmail}
           </a>

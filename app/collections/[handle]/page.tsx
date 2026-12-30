@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { PaginationControls } from "@/components/PaginationControls";
-import { ProductGrid } from "@/components/ProductCard";
+import { CatalogGrid } from "@/components/CatalogGrid";
 import { getCollectionByHandle, getCollectionProductsPage, getProductsPage, type ShopifyCollectionSummary } from "@/lib/shopify";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -49,7 +49,7 @@ async function CollectionContent({ params, searchParams }: { params: Promise<{ h
           {!result.error && <p className="mb-5 text-sm text-black/60">{result.nodes.length} {result.nodes.length === 1 ? "product" : "products"} on this page</p>}
           {result.error ? (
             <p role="alert" className="border border-[#E4E1D9] bg-[#EDEBE4] p-8 text-sm">Products could not be loaded. <Link className="font-semibold underline underline-offset-4" href={base}>Try again</Link>.</p>
-          ) : <ProductGrid products={result.nodes} />}
+          ) : <CatalogGrid products={result.nodes} />}
         </div>
         {!result.error && <PaginationControls previousHref={previousHref} nextHref={nextHref} />}
       </div>

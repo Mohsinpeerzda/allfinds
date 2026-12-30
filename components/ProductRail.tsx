@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { Children, useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 export function ProductRail({ children, label }: { children: ReactNode; label: string }) {
   const viewport = useRef<HTMLDivElement>(null);
@@ -30,11 +30,11 @@ export function ProductRail({ children, label }: { children: ReactNode; label: s
 
   return (
     <div className="mt-7">
-      <div ref={viewport} id={id} role="region" aria-label={label} className="af-product-rail">{children}</div>
-      <div className="mt-3 flex items-center justify-end gap-2">
+      <div ref={viewport} id={id} role="region" aria-label={label} data-count={Math.min(5, Children.count(children))} className="af-product-rail">{children}</div>
+      {!(edges.start && edges.end) && <div className="mt-3 flex items-center justify-end gap-2">
         <button type="button" aria-label="Previous products" aria-controls={id} disabled={edges.start} onClick={() => move(-1)} className="af-rail-arrow">←</button>
         <button type="button" aria-label="Next products" aria-controls={id} disabled={edges.end} onClick={() => move(1)} className="af-rail-arrow">→</button>
-      </div>
+      </div>}
     </div>
   );
 }
