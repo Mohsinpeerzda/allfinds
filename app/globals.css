@@ -139,3 +139,63 @@ body {
 }
 
 ::selection { background: #c8f500; color: #171714; }
+
+/* High-contrast retail campaign, with Shopify images and editable copy. */
+.af-hero-stage {
+  display: grid;
+  min-height: 580px;
+  align-items: center;
+}
+.af-hero-stage .af-hero-image {
+  left: auto !important;
+  width: 72% !important;
+  object-position: center;
+}
+.af-hero-shade {
+  background: linear-gradient(90deg, #181916 3%, #181916 26%, rgba(24,25,22,.94) 34%, rgba(24,25,22,.52) 54%, rgba(24,25,22,.04) 86%);
+}
+.af-hero-copy {
+  width: 58%;
+  min-height: 580px;
+}
+.af-primary { transition: background-color .2s ease, transform .2s ease; }
+.af-primary:hover { transform: translateY(-2px); }
+.af-category-shade { background: linear-gradient(0deg,rgba(13,16,12,.92),rgba(13,16,12,.25) 55%,transparent); }
+.af-category { transition: transform .25s ease, box-shadow .25s ease; }
+.af-category:hover { transform: translateY(-4px); box-shadow: 0 14px 32px rgba(25,30,19,.13); }
+.af-product-card { border: 1px solid #e4e1d9; }
+.af-product-rail { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 48px) / 4); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 1px 14px; scrollbar-width: thin; scrollbar-color: #9eab79 #edebe4; }
+.af-product-rail > * { scroll-snap-align: start; }
+.af-rail-arrow { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #d7d6cf; background: white; color: #171714; font-size: 20px; border-radius: 50%; transition: background .2s, color .2s; cursor: pointer; }
+.af-rail-arrow:enabled:hover { background: #171714; color: #c8f500; }
+.af-rail-arrow:disabled { opacity: .33; cursor: default; }
+.af-rail-arrow:focus-visible { outline: 2px solid #171714; outline-offset: 3px; }
+.af-campaign::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 58%;
+  top: -40%;
+  bottom: -40%;
+  right: -12%;
+  background: repeating-linear-gradient(115deg, rgba(200,245,0,.22) 0 1px, transparent 1px 18px), radial-gradient(ellipse at 60% 50%, rgba(200,245,0,.23), transparent 72%);
+  transform: rotate(-12deg);
+  mask-image: linear-gradient(90deg, transparent, black 55%);
+}
+@media (max-width: 1023px) {
+  .af-hero-copy { width: 68%; }
+  .af-product-rail { grid-auto-columns: calc((100% - 32px) / 3); }
+}
+@media (max-width: 767px) {
+  .af-hero-stage { min-height: 0; }
+  .af-hero-stage .af-hero-image { width: 100% !important; height: 100% !important; object-position: 63% center; }
+  .af-hero-copy { width: 100%; min-height: 490px; justify-content: flex-end; }
+  .af-hero-shade { background: linear-gradient(0deg,#181916 0%,rgba(24,25,22,.94) 25%,rgba(24,25,22,.64) 50%,rgba(24,25,22,.12) 100%); }
+  .af-product-rail { grid-auto-columns: calc((100% - 12px) / 2); gap: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .af-primary:hover, .af-category:hover { transform: none; }
+}
+
+.af-nav-link { text-decoration-color: transparent; text-underline-offset: 7px; }
+.af-nav-link:hover { text-decoration: underline; text-decoration-color: #91af00; text-decoration-thickness: 2px; }

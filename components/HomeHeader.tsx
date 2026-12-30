@@ -156,7 +156,7 @@ export default function HomeHeader({
               onClick={closeAll}
               target={item.openInNewTab ? "_blank" : undefined}
               rel={item.openInNewTab ? "noreferrer" : undefined}
-              className="py-2 text-xs font-semibold tracking-wide outline-none transition-colors hover:text-black/55 focus-visible:ring-2 focus-visible:ring-[#171714] lg:text-sm"
+              className="af-nav-link py-2 text-xs font-semibold tracking-wide outline-none transition-colors hover:text-black/80 focus-visible:ring-2 focus-visible:ring-[#171714] lg:text-sm"
             >
               {item.label}
             </Link>
@@ -170,7 +170,7 @@ export default function HomeHeader({
             aria-expanded={activePanel === "search"}
             aria-controls="search-overlay"
             onClick={() => setActivePanel((panel) => panel === "search" ? null : "search")}
-            className="grid h-11 w-11 place-items-center rounded-full outline-none transition-colors hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2"
+            className="grid h-11 w-11 place-items-center rounded-full border border-[#E4E1D9] outline-none transition-colors hover:border-[#C8F500] hover:bg-[#C8F500] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-[19px] w-[19px]">
               <circle cx="10.8" cy="10.8" r="6.4" stroke="currentColor" strokeWidth="1.5" />
@@ -184,7 +184,7 @@ export default function HomeHeader({
             aria-expanded={activePanel === "bag"}
             aria-controls="shopping-bag-drawer"
             onClick={() => setActivePanel((panel) => panel === "bag" ? null : "bag")}
-            className="grid h-11 w-11 place-items-center rounded-full outline-none transition-colors hover:bg-[#EDEBE4] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2"
+            className="grid h-11 w-11 place-items-center rounded-full border border-[#E4E1D9] outline-none transition-colors hover:border-[#C8F500] hover:bg-[#C8F500] focus-visible:ring-2 focus-visible:ring-[#171714] focus-visible:ring-offset-2"
           >
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" className="h-[19px] w-[19px]">
               <path d="M5.5 8.5h13l-1 12h-11l-1-12Z" stroke="currentColor" strokeLinejoin="round" strokeWidth="1.5" />
